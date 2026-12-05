@@ -1,8 +1,11 @@
 #!/bin/bash
 # Tries auto-quit for real, on TextEdit. Run it on a Mac with nothing unsaved in TextEdit:
 #   ./scripts/build-app.sh && ./scripts/check-auto-quit.sh
-# It starts build/Swab.app with its own settings folder state, so quit Swab first if it is running.
-# The last-window check needs Accessibility access for whatever starts this script.
+# It starts build/Swab.app and changes its settings while it runs, then puts them back.
+# Quit Swab first if it is running.
+# The last-window check needs Accessibility access for whatever starts this script,
+# your terminal for example. Swab runs as its child and counts windows with that access,
+# and the script closes TextEdit's window through System Events.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,16 +14,29 @@ APP=build/Swab.app/Contents/MacOS/Swab
 STORE="$HOME/Library/Application Support/Swab"
 failures=0
 
+DOC=$(mktemp -d)/check.txt
+echo "swab check" > "$DOC"
+
 textedit_pid() { pgrep -x TextEdit | head -n 1; }
 
+# macOS has no timeout command. This stops a step that waits on a permission dialog.
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+
 start_textedit() {
-    open -a TextEdit
-    sleep 3
-    osascript -e 'tell application "TextEdit" to if (count of documents) is 0 then make new document' > /dev/null
-    sleep 1
+    open -a TextEdit "$DOC"
+    sleep 4
     # Something else has to be in front, or TextEdit counts as in use.
-    osascript -e 'tell application "Finder" to activate'
+    open -a Finder
     sleep 2
+}
+
+start_swab() {
+    "$APP" > /dev/null 2>&1 &
+    sleep "${1:-0}"
+}
+
+close_textedit_windows() {
+    limit 20 osascript -e 'tell application "System Events" to tell process "TextEdit" to click (first button of window 1 whose subrole is "AXCloseButton")' > /dev/null
 }
 
 stop_swab() {
@@ -62,7 +78,7 @@ cat > "$STORE/auto-quit-state.json" <<JSON
 {"updatedAt": "$now", "agentPID": 1, "accessibilityGranted": false,
  "apps": [{"bundleID": "com.apple.TextEdit", "name": "TextEdit", "pid": $(textedit_pid), "lastUsed": "$then", "active": false}]}
 JSON
-"$APP" &
+start_swab
 expect_textedit_quit "idle quit"
 $SWAB autoquit
 stop_swab
@@ -71,19 +87,17 @@ echo "== Last-window quit"
 $SWAB autoquit off > /dev/null
 $SWAB autoquit last-window on > /dev/null
 start_textedit
-"$APP" &
-sleep 6
+start_swab 6
 $SWAB autoquit --json | grep accessibilityGranted
-osascript -e 'tell application "TextEdit" to close every window saving no'
+close_textedit_windows
 expect_textedit_quit "last-window quit"
 stop_swab
 
 echo "== An excluded app stays open"
 $SWAB autoquit exclude com.apple.TextEdit --last-window > /dev/null
 start_textedit
-"$APP" &
-sleep 6
-osascript -e 'tell application "TextEdit" to close every window saving no'
+start_swab 6
+close_textedit_windows
 sleep 8
 if [[ -n "$(textedit_pid)" ]]; then
     echo "PASS  exclusion: TextEdit is still running"

@@ -12,7 +12,7 @@ Require swab
 Set Shell bash
 Set FontSize 18
 Set Width 1100
-Set Height 640
+Set Height 520
 Set Padding 28
 Set TypingSpeed 60ms
 
