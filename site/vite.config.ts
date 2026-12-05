@@ -50,10 +50,9 @@ function panelImage(): Plugin {
   };
 }
 
-// A relative base lets the same build work at a domain root and under a
-// project path such as https://jxnxts.github.io/swab/.
+// The site is published at the root of https://swab.jonatassoares.com/.
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [panelImage()],
   server: { port: 5173, strictPort: false },
   preview: { port: 4173 },

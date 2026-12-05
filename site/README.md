@@ -48,14 +48,14 @@ The alt text says "The Swab panel, open from the menu bar." and names nothing in
 
 ## Deploy
 
-`npm run build` writes a static site to `site/dist`. It uses relative paths, so the same build works at a domain root and under a project path such as `https://jxnxts.github.io/swab/`.
+`npm run build` writes a static site to `site/dist`. The production site is published at the root of `https://swab.jonatassoares.com/`.
 
 `.github/workflows/site.yml` builds the site on every pull request and push that touches it. Its deploy job publishes to GitHub Pages and is off until you turn Pages on:
 
 1. In the repository, open Settings, then Pages, and choose **GitHub Actions** as the source.
 2. Run the **Site** workflow by hand from the Actions tab, or set the repository variable `SITE_AUTODEPLOY` to `true` to publish on every push to `main`.
 
-Link previews need absolute addresses. If the site moves to its own domain, change `VITE_SITE_URL` in `.env`.
+Link previews need absolute addresses. Production uses `VITE_SITE_URL=https://swab.jonatassoares.com/` in `.env`.
 
 ## Images
 
