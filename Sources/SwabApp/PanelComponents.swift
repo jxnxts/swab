@@ -331,6 +331,8 @@ struct TargetRow: View {
                 Text(sizeText)
                     .font(.caption)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
                     .foregroundStyle(isOn ? HierarchicalShapeStyle.primary : .secondary)
             }
             Toggle(L(target.title), isOn: $isOn)
@@ -405,6 +407,8 @@ struct ProcessRow: View {
                 Text(valueText)
                     .font(.caption)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
                     .foregroundStyle(.secondary)
                 Button { confirming = true } label: {
                     Image(systemName: "xmark.circle.fill")
