@@ -1,8 +1,8 @@
 class Swab < Formula
   desc "Clean up a Mac from the terminal: free disk space, memory and idle apps"
-  homepage "https://github.com/jxnxts/faxina"
+  homepage "https://github.com/jxnxts/swab"
   license "MIT"
-  head "https://github.com/jxnxts/faxina.git", branch: "main"
+  head "https://github.com/jxnxts/swab.git", branch: "main"
 
   depends_on macos: :sonoma
   uses_from_macos "swift" => :build

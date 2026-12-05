@@ -8,7 +8,7 @@ Swab is a command for macOS. It shows what is filling your disk and memory,
 deletes the caches that get rebuilt anyway, and quits the apps you left open.
 A menu bar app comes with it, for when you would rather click.
 
-[![CI](https://github.com/jxnxts/faxina/actions/workflows/ci.yml/badge.svg)](https://github.com/jxnxts/faxina/actions/workflows/ci.yml)
+[![CI](https://github.com/jxnxts/swab/actions/workflows/ci.yml/badge.svg)](https://github.com/jxnxts/swab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#install)
 
@@ -50,7 +50,7 @@ Swab needs macOS 14 (Sonoma) or later.
 ### Homebrew
 
 ```sh
-brew tap jxnxts/swab https://github.com/jxnxts/faxina
+brew tap jxnxts/swab https://github.com/jxnxts/swab
 brew install --HEAD jxnxts/swab/swab
 ```
 
@@ -59,7 +59,7 @@ This installs the `swab` command. There is no tagged release yet, so Homebrew bu
 ### Build from source
 
 ```sh
-git clone https://github.com/jxnxts/faxina.git swab
+git clone https://github.com/jxnxts/swab.git
 cd swab
 ./scripts/build-app.sh --install
 ```
