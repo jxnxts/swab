@@ -26,7 +26,7 @@ npm run dev        # http://localhost:5173
 - **[Motion](https://motion.dev)** for the three things that move by script: the tab indicator and the typed command in the hero, and the statement that turns from grey to ink as it scrolls past. The hero entrance is CSS. All of it stops under `prefers-reduced-motion`.
 - **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages, so the page makes no request to another host. Both are under the SIL Open Font License.
 
-The build is about 75 KB over the wire before the panel screenshot, and about 190 KB with it.
+The whole page is about 215 KB over the wire, and more than half of that is the panel screenshot.
 
 ## Where the content comes from
 
