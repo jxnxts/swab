@@ -1,71 +1,202 @@
-# Faxina
+<div align="center">
 
-App de barra de menu para macOS, em Swift/SwiftUI, que mostra memória e disco e faz limpeza rápida de caches e liberação de memória. A partir da 1.1 também inclui o comando `faxina`, com as mesmas medições e as mesmas regras de limpeza, para usar no terminal ou em agentes.
+<img src="docs/cover.png" alt="Swab. Clean up your Mac from the terminal." width="720">
 
-## O que faz
+<br><br>
 
-- **CPU, bateria e gráficos** (ideias do Stats): uso de CPU (usuário/sistema) e bateria (carga, carregando, tempo restante; só em Mac com bateria), com gráfico pequeno dos últimos ~3 minutos de CPU e memória.
-- **Memória e disco**: uso de RAM (mesma conta do Monitor de Atividade), pressão de memória, swap e espaço livre. O ícone vira ⚠️ quando a pressão fica crítica ou o disco cai abaixo de 10 GB.
-- **Limpeza rápida** das categorias marcadas, com o tamanho de cada uma antes (pede confirmação mostrando o total e as categorias):
-  - Caches de apps (`~/Library/Caches`, sem Apple e iCloud)
-  - Caches de dev (npm, yarn, bun, uv, pip, Gradle, Cargo, `brew cleanup`)
-  - Xcode e simuladores
-  - Logs
-  - Docker (build cache e imagens que nenhum container usa; volumes nunca, porque guardam dados de banco)
-  - Versões antigas de ferramentas que se atualizam sozinhas (Codex, cursor-agent), mantendo a versão em uso e qualquer uma que esteja rodando
-  - Temporários do Claude Code (`/private/tmp/claude-<uid>`): só sessões sem processo aberto e sem mexer há 24 h
-  - Modelos e navegadores baixados (Hugging Face, Playwright), desmarcado por padrão
-  - Lixeira, desmarcado por padrão
-  - Fila de limpeza do macOS (`/private/var/dirs_cleaner`), desmarcado por padrão. É onde o sistema põe temporários antigos para apagar; quando a limpeza automática trava, ela pode passar de 100 GB. Só root lê, então o tamanho não aparece e o macOS pede a senha.
-- **Liberar RAM**: roda o `purge` (pede a senha de administrador), que tira o cache de arquivos da RAM.
-- **Quem está usando a memória**: processos agrupados por app, com botão para fechar (pede confirmação).
-  Dá para alternar a lista entre **Memória** e **CPU** (ordena por quem usa mais processador).
-- Opções: mostrar o % da RAM e/ou da CPU na barra, avisos do macOS quando a memória fica crítica ou o disco quase acaba (desligado por padrão; pede permissão de notificação) e abrir ao iniciar o Mac.
+Swab is a command for macOS. It shows what is filling your disk and memory,
+deletes the caches that get rebuilt anyway, and quits the apps you left open.
+A menu bar app comes with it, for when you would rather click.
 
-## Segurança
+[![CI](https://github.com/jxnxts/faxina/actions/workflows/ci.yml/badge.svg)](https://github.com/jxnxts/faxina/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#install)
 
-Só apaga o *conteúdo* das pastas do catálogo, sempre dentro da pasta do usuário. As exceções têm regra própria e estreita: sessões do Claude Code só no formato `<raiz>/<projeto>/<uuid>`, do próprio usuário e sem links simbólicos; a fila do macOS só pelo `rm` com senha de administrador. Nunca toca em Documentos, Mesa, Downloads, iCloud, Application Support, Containers, Preferences, `.ssh`, `.aws`, `.claude`, `.config`, e não segue links simbólicos.
+[**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
 
+</div>
 
-## CLI
+<div align="center">
+  <img src="docs/demo.gif" alt="A terminal running swab status, swab top, swab clean --dry-run and swab clean" width="820">
+</div>
 
-O comando `faxina` reutiliza o mesmo núcleo do app (`FaxinaCore`). A saída `--json` é estável e pensada para agentes.
+## Why Swab
 
-```bash
-faxina status                 # CPU, memória, disco e bateria
-faxina status --json
-faxina top                    # processos que mais usam memória
-faxina top --sort cpu -n 15
-faxina clean --dry-run        # só mede; não apaga nada (também é o padrão de `faxina clean`)
-faxina clean --yes            # executa a limpeza das categorias padrão
-faxina clean --all --dry-run  # inclui lixeira, downloads e a fila do macOS
-faxina ram                    # libera o cache de arquivos da RAM (pede senha de administrador)
-faxina --help
-faxina --version
+A Mac used for development fills up on its own. Xcode leaves DerivedData behind, every package manager keeps a cache, Docker keeps images no container uses, and the app you opened on Monday still holds memory on Friday. All of it can go. Finding it takes a handful of paths and commands that you look up again every time.
+
+Swab knows those paths. `swab clean` lists what it found, with sizes, and asks before it deletes. It only removes files that are rebuilt when something needs them, and there is a list of folders it never enters.
+
+It is also built to be scripted. Every command prints JSON with `--json`, the exit status tells done from failed from cancelled, and a command that deletes will not run unattended unless you pass `--yes`.
+
+## Features
+
+| Command | What it does |
+| --- | --- |
+| `swab status` | CPU, memory, disk and battery, one line each |
+| `swab top` | What is using the most memory or CPU. An app and its helpers count as one entry |
+| `swab clean` | Deletes caches, logs, Docker leftovers and old tool versions, after showing sizes and asking |
+| `swab purge` | Flushes the file cache from memory |
+| `swab autoquit` | Quits apps you have not used for a set time, or when their last window closes |
+
+- `--dry-run` on every command that deletes or flushes.
+- `--json` on every command, with keys that only change in a major version.
+- Color and progress lines only in a terminal. A pipe gets plain text, and `NO_COLOR` is respected.
+- A [skill](skills/swab/SKILL.md) that teaches a coding agent to use `swab`.
+
+## Install
+
+Swab needs macOS 14 (Sonoma) or later.
+
+### Homebrew
+
+```sh
+brew tap jxnxts/swab https://github.com/jxnxts/faxina
+brew install --HEAD jxnxts/swab/swab
 ```
 
-`faxina clean` **nunca apaga nada sem `--yes`**. Sem essa flag, ou com `--dry-run`, só lista o tamanho de cada categoria. As regras de segurança são as mesmas do app: só o conteúdo das pastas do catálogo, sempre dentro da pasta do usuário, sem seguir links simbólicos, e sem tocar em Documentos, Mesa, Downloads, iCloud, Application Support, chaves, `.ssh`, `.aws`, `.claude` ou `.config`.
+This installs the `swab` command. There is no tagged release yet, so Homebrew builds it from `main`, and for that it needs the Xcode Command Line Tools. The menu bar app is not in the formula. To get it, build from source.
 
-Instalação do CLI (além do app):
+### Build from source
 
-```bash
-./scripts/build-app.sh --install      # app em /Applications e CLI em /opt/homebrew/bin/faxina
-./scripts/build-app.sh --install-cli  # só o comando
+```sh
+git clone https://github.com/jxnxts/faxina.git swab
+cd swab
+./scripts/build-app.sh --install
 ```
 
-Se `/opt/homebrew/bin` não existir ou não for gravável, o script instala em `~/.local/bin/faxina`.
+The script builds the command and the menu bar app, copies Swab.app to `/Applications` and puts `swab` in `/opt/homebrew/bin`, `/usr/local/bin` or `~/.local/bin`, whichever it can write to first. Pass `--install-cli` instead to install only the command.
 
-A skill para agentes está em [`skills/faxina/SKILL.md`](skills/faxina/SKILL.md).
+You need the Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not required.
 
-## Compilar
+## Usage
 
-Requer macOS 14+ e as Command Line Tools (não precisa do Xcode).
-
-```bash
-./scripts/build-app.sh            # gera build/Faxina.app e o binário do CLI
-./scripts/build-app.sh --install  # instala o app em /Applications e o CLI no PATH
+```sh
+swab status                # CPU, memory, disk and battery
+swab top                   # the ten biggest users of memory
+swab top --sort cpu -n 5   # the five biggest users of CPU
+swab clean --dry-run       # what a cleanup would delete
+swab clean                 # delete it, after asking
+swab purge                 # flush the file cache from memory
+swab autoquit              # auto-quit settings and timers
+swab help clean            # the options of one command
 ```
 
-## Créditos
+### Clean
 
-Ideias e abordagens estudadas em [exelban/stats](https://github.com/exelban/stats) (leitura de memória, CPU, bateria e lista de processos) e [PureMac](https://github.com/momenbasel/PureMac) (catálogo de caches e regras de segurança), ambos MIT.
+`swab clean` measures each category, prints a table with the sizes and asks once before it deletes. With `--dry-run` it stops after the table.
+
+Name categories to clean only those, as in `swab clean xcode docker`. Add `--all` to include the ones that are off by default.
+
+| Category | What it deletes |
+| --- | --- |
+| `app-caches` | `~/Library/Caches`, except what belongs to Apple and iCloud |
+| `dev-caches` | The npm, yarn, bun, uv, pip, Poetry, Gradle, Cargo and node-gyp caches. It also runs `brew cleanup` |
+| `xcode` | DerivedData, simulator caches and previews |
+| `logs` | `~/Library/Logs` |
+| `docker` | Build cache and images no container uses. Volumes are never touched |
+| `old-versions` | Old releases of Codex and cursor-agent. The current one stays, and so does any that is running |
+| `claude-temp` | Claude Code sessions in `/private/tmp` that are closed and at least a day old |
+| `tool-downloads` | Hugging Face models and the browsers Playwright and Puppeteer download. Off by default |
+| `trash` | The Trash. Off by default |
+| `system-queue` | `/private/var/dirs_cleaner`, where macOS queues old temporary files. Off by default, and it needs the admin password |
+
+### Auto-quit
+
+Swab can quit the apps you stopped using. There are two rules, and both are off until you turn them on.
+
+Idle quit closes an app that has not been in front for a set time, 8 hours unless you change it. Last-window quit closes an app when you close its last window.
+
+```sh
+swab autoquit on                           # turn idle quit on
+swab autoquit after 4h                     # 15m, 30m, 1h, 2h, 4h, 8h, 12h, 24h or 48h
+swab autoquit last-window on               # quit an app when its last window closes
+swab autoquit exclude Xcode Slack          # never quit these for being idle
+swab autoquit exclude Mail --last-window   # let Mail stay open without windows
+swab autoquit reset Figma                  # start Figma's timer again
+swab autoquit                              # the settings, and the time each app has left
+```
+
+Apps are quit the way Command-Q quits them. An app with unsaved changes asks you to save, and stays open until you answer. Swab never force quits. It leaves Finder alone, along with anything that has no Dock icon. Music, Spotify, Podcasts and VLC start out excluded from last-window quit, because they are meant to keep playing with no window open.
+
+Swab.app does the quitting, so it has to be running in the menu bar. The `swab autoquit` command reads and changes its settings. Last-window quit counts windows through the Accessibility API, and macOS asks you to allow that the first time.
+
+### Scripts and agents
+
+```sh
+swab status --json | jq .disk.freeBytes
+swab clean --dry-run --json | jq -r '.categories[] | select(.bytes > 1e9) | .id'
+swab clean xcode logs --yes
+```
+
+Sizes are in bytes and percents run from 0 to 100. A value that does not apply, such as the battery of a desktop, is `null` and never missing.
+
+| Exit status | Meaning |
+| --- | --- |
+| 0 | Done |
+| 1 | Failed |
+| 2 | Wrong usage, including `clean` without `--yes` where it cannot ask |
+| 3 | Cancelled, by answering no or by closing the password dialog |
+
+Where there is no terminal to ask in, `swab clean` stops with status 2 before it measures anything, unless you pass `--yes` or `--dry-run`.
+
+## Menu bar app
+
+<div align="center">
+  <img src="docs/panel.png" alt="The Swab panel, with CPU, memory and disk rings, a CPU chart, the Clean up and Free memory buttons and a list of processes" width="360">
+</div>
+
+Swab.app sits in the menu bar and shows the same numbers as `swab status`, with a chart of the last few minutes of CPU and memory. From the panel you can clean up, free memory, quit a process from the list, and set up auto-quit. The auto-quit section shows the time each app has left.
+
+It can show memory or CPU use next to its icon, notify you when memory pressure turns critical or the disk is almost full, and open at login. All three are off until you turn them on.
+
+## What Swab never deletes
+
+Swab deletes what is inside the folders of its catalog and nothing else. Those folders are in your home folder, with two exceptions that have narrow rules of their own: closed Claude Code sessions in `/private/tmp`, and the macOS cleanup queue, which only an admin can clear.
+
+It does not follow symbolic links. It never deletes inside Documents, Desktop, Downloads, Pictures, Movies, Music, iCloud Drive, Application Support, Containers, Preferences or Keychains, and it stays out of `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, `~/.docker`, `~/.claude`, `~/.config` and `~/.nvm`.
+
+The rules are in [`Safety.swift`](Sources/SwabCore/Safety.swift), and the tests for them are in [`SafetyTests.swift`](Tests/SwabCoreTests/SafetyTests.swift).
+
+## FAQ
+
+### Will I lose anything by cleaning?
+
+Nothing you made. The default categories hold files that apps and tools rebuild or download again. The cost is time. The next Xcode build starts from zero, and the next `npm install` downloads its packages again. The categories that are off by default cost more to get back. Models and browsers are large downloads, and the Trash is gone for good.
+
+### Why does Swab ask for my password?
+
+Two things need root: `swab purge`, because the `purge` tool in macOS does, and the `system-queue` category, because only root can read that folder. In a terminal Swab asks through `sudo`. Without a terminal it shows the macOS password dialog. Nothing else asks.
+
+### Does `swab purge` make my Mac faster?
+
+Usually not. macOS gives the file cache back on its own when an app needs memory. A purge helps right before a job that needs a lot of memory at once, and it makes the number in `swab status` easier to read. Run `swab purge --dry-run` to see how much cache there is first.
+
+### Auto-quit is on. Why is an app still open?
+
+Check these, in order. Swab.app has to be running, because the command does not quit anything by itself. The app in front is in use and never counts as idle. The app may be on an exclusion list, which `swab autoquit` shows. The app may have asked you to save and be waiting for an answer. For last-window quit, Swab.app needs Accessibility permission in System Settings, under Privacy & Security.
+
+Last-window quit only knows the windows it has seen. A window on a Space you have not visited since Swab started is unknown to it.
+
+### Does Swab send anything over the network?
+
+No. Swab has no network code. It reads the system, deletes local files and runs local tools such as `docker` and `brew`, which may use the network themselves.
+
+### Does it run on Linux?
+
+No. Swab reads macOS and nothing else. The parser, the output and the safety rules are tested on Linux in CI, so you can work on those parts there.
+
+## Contributing
+
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, how to test, and how to add a cleanup category.
+
+## Acknowledgements
+
+Swab was written from scratch, with ideas from three projects.
+
+- [Stats](https://github.com/exelban/stats) for how to read memory, CPU and battery, and for grouping helper processes under their app.
+- [PureMac](https://github.com/momenbasel/PureMac) for which caches are safe to delete.
+- [MagicQuit](https://github.com/BigBerny/magicquit) for auto-quit. Swab's version follows the behavior MagicQuit describes in its README and shares no code with it.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Jonatas Soares.
