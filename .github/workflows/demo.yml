@@ -1,19 +1,22 @@
 name: Demo
 
-# Records docs/demo.gif from docs/demo.tape with the real binary, and takes a
-# picture of the menu bar panel. Run it by hand, or change the tape.
+# Records docs/demo.gif from docs/demo.tape with the real binary, takes a
+# picture of the menu bar panel, and tries auto-quit and the Homebrew formula
+# on a real Mac. Run it by hand, or change one of the files below in a pull request.
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     paths:
       - docs/demo.tape
+      - scripts/check-auto-quit.sh
+      - Formula/swab.rb
       - .github/workflows/demo.yml
 
 jobs:
   record:
     name: Record the demo
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -25,18 +28,36 @@ jobs:
       - name: Install VHS
         run: brew install vhs
       - name: Record
+        timeout-minutes: 5
         run: vhs docs/demo.tape
       - name: Picture of the panel
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           build/Swab.app/Contents/MacOS/Swab --snapshot "$PWD/docs/panel.png"
           ls -l docs/panel.png
-      - name: Try auto-quit on TextEdit
-        continue-on-error: true
-        run: ./scripts/check-auto-quit.sh
       - uses: actions/upload-artifact@v4
         with:
           name: demo
           path: |
             docs/demo.gif
             docs/panel.png
+      - name: Try auto-quit on TextEdit
+        continue-on-error: true
+        timeout-minutes: 5
+        run: ./scripts/check-auto-quit.sh
+      # The formula builds from main, and the repository may still be private,
+      # so git gets this job's token for the clone.
+      - name: Try the Homebrew formula
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          rm "$HOME/bin/swab"
+          git config --global url."https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}".insteadOf "https://github.com/${GITHUB_REPOSITORY}"
+          brew tap-new --no-git jxnxts/swab
+          cp Formula/swab.rb "$(brew --repository)/Library/Taps/jxnxts/homebrew-swab/Formula/"
+          brew install --HEAD jxnxts/swab/swab
+          brew test jxnxts/swab/swab
+          "$(brew --prefix)/bin/swab" --version
