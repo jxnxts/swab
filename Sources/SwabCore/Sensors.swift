@@ -1,26 +1,12 @@
+#if canImport(Darwin)
 import Foundation
 import Darwin
 import IOKit.ps
-import UserNotifications
 
-// Ideias de leitura (host_processor_info para CPU, IOPS para bateria) estudadas em
-// exelban/stats (MIT, https://github.com/exelban/stats). Código reescrito para o Faxina.
+// The reading approach (host_processor_info for CPU, IOPS for battery) was studied in
+// exelban/stats (MIT, https://github.com/exelban/stats). The code here is written from scratch.
 
-public struct CPUSnapshot {
-    public var user: Double = 0
-    public var system: Double = 0
-    public var cores: Int = ProcessInfo.processInfo.activeProcessorCount
-
-    public var used: Double { min(1, user + system) }
-
-    public init(user: Double = 0, system: Double = 0, cores: Int = ProcessInfo.processInfo.activeProcessorCount) {
-        self.user = user
-        self.system = system
-        self.cores = cores
-    }
-}
-
-/// Mede o uso de CPU comparando os contadores de ticks entre duas leituras.
+/// Measures CPU use by comparing tick counters between two readings.
 public final class CPUSampler: @unchecked Sendable {
     private var previous: [UInt32] = []
     private let lock = NSLock()
@@ -64,16 +50,8 @@ public final class CPUSampler: @unchecked Sendable {
     }
 }
 
-public struct BatterySnapshot {
-    public var percent: Int
-    public var charging: Bool
-    public var pluggedIn: Bool
-    /// Minutos até esvaziar (na bateria) ou encher (carregando); nil quando o macOS ainda calcula.
-    public var minutesLeft: Int?
-}
-
 public enum Battery {
-    /// nil em Macs de mesa (sem bateria).
+    /// nil on desktop Macs, which have no battery.
     public static func read() -> BatterySnapshot? {
         guard let blob = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let list = IOPSCopyPowerSourcesList(blob)?.takeRetainedValue() as? [CFTypeRef] else { return nil }
@@ -95,22 +73,4 @@ public enum Battery {
         return nil
     }
 }
-
-/// Avisos do macOS quando a memória fica crítica ou o disco quase acaba. Só roda se o usuário ligar.
-public enum Alerts {
-    private static var available: Bool { Bundle.main.bundleIdentifier != nil }
-
-    public static func requestPermission() {
-        guard available else { return }
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-    }
-
-    public static func send(title: String, body: String) {
-        guard available else { return }
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
-    }
-}
+#endif

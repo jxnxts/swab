@@ -1,139 +1,5 @@
 import Foundation
 
-public struct CleanTarget: Identifiable {
-    public enum Action {
-        /// Delete everything *inside* these folders; the folders themselves stay.
-        case contents([String])
-        /// Everything inside ~/Library/Caches except Apple/iCloud and the exclusions below.
-        case userCaches
-        case docker
-        case trash
-        /// Superseded releases of self-updating CLIs; the active one is kept.
-        case oldToolVersions
-        /// Leftover session folders in Claude Code's /private/tmp area.
-        case claudeTemp
-        /// macOS's own /private/var/dirs_cleaner queue. Needs the admin password.
-        case systemQueue
-    }
-
-    public let id: String
-    public let title: String
-    public let detail: String
-    public let symbol: String
-    public let action: Action
-    public var commands: [[String]] = []
-    public var defaultOn = true
-    /// Shown instead of a size when the target can't be measured.
-    public var unmeasured = "—"
-}
-
-public enum Catalog {
-    public static let home = NSHomeDirectory()
-    public static func h(_ relative: String) -> String { "\(home)/\(relative)" }
-
-    /// Skipped inside ~/Library/Caches: system/iCloud state, and downloads that
-    /// are not really caches (deleting them breaks the tool until reinstall).
-    public static let cacheExclusions = [
-        "com.apple.", "CloudKit", "FamilyCircle", "ms-playwright", "com.jonatassoares.faxina",
-    ]
-
-    public static let targets: [CleanTarget] = [
-        CleanTarget(
-            id: "appCaches", title: "Caches de apps",
-            detail: "~/Library/Caches (sem Apple e iCloud)", symbol: "square.stack.3d.up",
-            action: .userCaches),
-        CleanTarget(
-            id: "dev", title: "Caches de dev",
-            detail: "npm, yarn, bun, uv, pip, Gradle, Cargo, Homebrew", symbol: "hammer",
-            action: .contents([
-                h(".npm/_cacache"), h(".npm/_logs"), h(".cache/yarn"), h(".yarn/berry/cache"),
-                h(".bun/install/cache"), h(".cache/uv"), h(".cache/pip"), h(".cache/pypoetry"),
-                h(".gradle/caches"), h(".cargo/registry/cache"), h(".cache/node-gyp"),
-            ]),
-            commands: [["brew", "cleanup", "-s", "--prune=all"]]),
-        CleanTarget(
-            id: "xcode", title: "Xcode e simuladores",
-            detail: "DerivedData, caches do simulador, previews", symbol: "swift",
-            action: .contents([
-                h("Library/Developer/Xcode/DerivedData"), h("Library/Developer/CoreSimulator/Caches"),
-                h("Library/Developer/Xcode/UserData/Previews"), h("Library/Developer/XCTestDevices"),
-            ])),
-        CleanTarget(
-            id: "logs", title: "Logs", detail: "~/Library/Logs", symbol: "doc.text",
-            action: .contents([h("Library/Logs")])),
-        CleanTarget(
-            id: "docker", title: "Docker", detail: "Build cache e imagens que nenhum container usa",
-            symbol: "shippingbox", action: .docker, unmeasured: "parado"),
-        CleanTarget(
-            id: "oldTools", title: "Versões antigas de ferramentas",
-            detail: "Codex e cursor-agent (mantém a versão em uso)", symbol: "clock.arrow.circlepath",
-            action: .oldToolVersions),
-        CleanTarget(
-            id: "claudeTemp", title: "Temporários do Claude Code",
-            detail: "Sessões encerradas em /private/tmp/claude", symbol: "terminal",
-            action: .claudeTemp),
-        CleanTarget(
-            id: "downloads", title: "Modelos e navegadores baixados",
-            detail: "Hugging Face, Playwright, Puppeteer (baixam de novo)", symbol: "brain",
-            action: .contents([
-                h(".cache/huggingface/hub"), h(".cache/huggingface/xet"), h(".cache/huggingface/datasets"),
-                h("Library/Caches/ms-playwright"), h(".cache/ms-playwright"), h(".cache/puppeteer"),
-            ]),
-            defaultOn: false),
-        CleanTarget(
-            id: "trash", title: "Lixeira", detail: "Esvazia pelo Finder", symbol: "trash",
-            action: .trash, defaultOn: false),
-        CleanTarget(
-            id: "systemQueue", title: "Fila de limpeza do macOS",
-            detail: "/private/var/dirs_cleaner, pede senha", symbol: "lock.shield",
-            action: .systemQueue, defaultOn: false, unmeasured: "pede senha"),
-    ]
-}
-
-public enum Safety {
-    public static let home = NSHomeDirectory()
-
-    /// Never delete inside these, whatever the catalog says.
-    public static let denied: [String] = [
-        "Documents", "Desktop", "Downloads", "Pictures", "Movies", "Music",
-        "Library/Mobile Documents", "Library/CloudStorage", "Library/Application Support",
-        "Library/Containers", "Library/Group Containers", "Library/Preferences", "Library/Keychains",
-        "Library/Caches/CloudKit", "Library/Caches/com.apple.bird",
-        ".ssh", ".aws", ".gnupg", ".kube", ".docker", ".claude", ".config", ".nvm",
-    ].map { "\(home)/\($0)" }
-
-    /// A catalog folder is usable only if it is inside home and reached without symlinks.
-    public static func isCleanableRoot(_ dir: String) -> Bool {
-        let std = (dir as NSString).standardizingPath
-        guard std.hasPrefix(home + "/"), std != home else { return false }
-        return URL(fileURLWithPath: std).resolvingSymlinksInPath().path == std
-    }
-
-    /// Claude Code session folders live outside home, so they get their own narrow check:
-    /// exactly <root>/<project>/<session-uuid>, owned by this user, no symlinks.
-    public static func canRemoveClaudeSession(_ path: String) -> Bool {
-        // realpath only: standardizingPath and resolvingSymlinksInPath both rewrite /private/tmp to /tmp.
-        // Requiring the resolved path to equal the input rules out "..", "." and symlinks.
-        let root = ClaudeTemp.root
-        guard let real = realpath(path, nil) else { return false }
-        defer { free(real) }
-        let std = String(cString: real)
-        guard std == path, std.hasPrefix(root + "/") else { return false }
-        let parts = std.dropFirst(root.count + 1).split(separator: "/")
-        guard parts.count == 2, UUID(uuidString: String(parts[1])) != nil else { return false }
-        let owner = (try? FileManager.default.attributesOfItem(atPath: std))?[.ownerAccountID] as? NSNumber
-        return owner?.uint32Value == getuid()
-    }
-
-    public static func canRemove(_ path: String) -> Bool {
-        let std = (path as NSString).standardizingPath
-        guard std.hasPrefix(home + "/"), !std.contains("/../") else { return false }
-        let parent = (std as NSString).deletingLastPathComponent
-        guard isCleanableRoot(parent) else { return false }
-        return !denied.contains { std == $0 || std.hasPrefix($0 + "/") }
-    }
-}
-
 public enum Docker {
     public static var isAvailable: Bool { Shell.which("docker") != nil }
 
@@ -231,9 +97,8 @@ public enum ClaudeTemp {
 
 public enum SystemQueue {
     /// The folder is root-only, so it can't be measured; the gain shows up as free disk.
-    public static func clean() -> Bool {
-        Shell.appleScript(
-            "do shell script \"/bin/rm -rf /private/var/dirs_cleaner/*\" with administrator privileges")
+    public static func clean(via method: Admin.Method = .dialog) -> Admin.Outcome {
+        Admin.run("/bin/rm -rf /private/var/dirs_cleaner/*", via: method)
     }
 }
 
@@ -270,8 +135,8 @@ public enum Cleaner {
         }
     }
 
-    /// Returns the bytes actually removed.
-    public static func clean(_ target: CleanTarget) -> Int64 {
+    /// Returns the bytes actually removed. `admin` is how to ask for root when a target needs it.
+    public static func clean(_ target: CleanTarget, admin: Admin.Method = .dialog) -> Int64 {
         var freed: Int64 = 0
         switch target.action {
         case .docker:
@@ -281,8 +146,7 @@ public enum Cleaner {
             let size = self.size(of: target) ?? 0
             if Shell.appleScript("tell application \"Finder\" to empty trash") { freed = size }
         case .systemQueue:
-            let before = SystemStats.disk().free
-            if SystemQueue.clean() { freed = max(0, SystemStats.disk().free - before) }
+            freed = cleanSystemQueue(via: admin)
         case .claudeTemp:
             for item in items(for: target) where Safety.canRemoveClaudeSession(item) {
                 freed += remove(item)
@@ -296,6 +160,17 @@ public enum Cleaner {
             Shell.run(command[0], Array(command.dropFirst()))
         }
         return freed
+    }
+
+    /// The queue can't be measured, so the bytes freed are read from the change in free disk space.
+    private static func cleanSystemQueue(via admin: Admin.Method) -> Int64 {
+        #if canImport(Darwin)
+        let before = SystemStats.disk().free
+        guard SystemQueue.clean(via: admin) == .done else { return 0 }
+        return max(0, SystemStats.disk().free - before)
+        #else
+        return 0
+        #endif
     }
 
     private static func remove(_ item: String) -> Int64 {
@@ -326,8 +201,8 @@ public enum Cleaner {
 }
 
 public enum MemoryTools {
-    /// Flushes the disk cache from RAM. Needs admin, so macOS asks for the password.
-    public static func purge() -> Bool {
-        Shell.appleScript("do shell script \"/usr/sbin/purge\" with administrator privileges")
+    /// Flushes the file cache from RAM. purge needs root, so macOS asks for the password.
+    public static func purge(via method: Admin.Method = .dialog) -> Admin.Outcome {
+        Admin.run("/usr/sbin/purge", via: method)
     }
 }
