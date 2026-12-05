@@ -58,8 +58,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showPanelWindow(settings: Bool, confirmingClean: Bool, likeTheMenuBarPanel: Bool) {
+        // The menu bar gives the panel its background and rounded corners. A plain
+        // window does not, and a picture without them is text on nothing.
         let controller = NSHostingController(rootView: PanelView(
-            model: AppModel.shared, showingSettings: settings, confirmingClean: confirmingClean))
+            model: AppModel.shared, showingSettings: settings, confirmingClean: confirmingClean)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: likeTheMenuBarPanel ? Space.radius : 0)))
         let window: NSWindow
         if likeTheMenuBarPanel {
             // The menu bar panel takes the keyboard without making Swab the app in

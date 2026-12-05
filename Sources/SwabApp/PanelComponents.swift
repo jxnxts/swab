@@ -321,7 +321,6 @@ struct TargetRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .truncationMode(.middle)
                 }
             }
             Spacer(minLength: Space.s)

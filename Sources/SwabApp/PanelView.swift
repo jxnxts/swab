@@ -445,7 +445,8 @@ struct PanelView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                            .padding(.horizontal, Space.m + Space.xs)
+                            .padding(.leading, Space.m + Space.xs)
+                            .padding(.trailing, Space.m + Space.xs + (quitListScrolls ? scrollBarWidth : 0))
                             .padding(.top, Space.s)
                             .accessibilityHidden(true)
                         ScrollView(.vertical) {
@@ -460,13 +461,26 @@ struct PanelView: View {
                             }
                             .padding(Space.xs)
                         }
-                        .frame(height: min(listHeight, CGFloat(model.quitApps.count) * QuitRow.height + Space.xs * 2))
+                        .frame(height: min(listHeight, quitListContentHeight))
                     }
                     .groupedBox()
                     .clipShape(RoundedRectangle(cornerRadius: Space.radius))
                 }
             }
         }
+    }
+
+    private var quitListContentHeight: CGFloat {
+        CGFloat(model.quitApps.count) * QuitRow.height + Space.xs * 2
+    }
+
+    private var quitListScrolls: Bool { quitListContentHeight > listHeight }
+
+    /// The room a scroll bar takes from the rows on a Mac set to always show scroll
+    /// bars. The "Keep open" label moves in by the same amount, to stay above the switches.
+    private var scrollBarWidth: CGFloat {
+        NSScroller.preferredScrollerStyle == .legacy
+            ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
     }
 
     /// "Off", or the app that goes first and when: "Slack in 12 min".

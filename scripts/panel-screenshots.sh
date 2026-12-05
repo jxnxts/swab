@@ -22,10 +22,10 @@ cp "$STORE/auto-quit.json" "$STORE/auto-quit.json.before-pictures" 2> /dev/null
 # macOS has no timeout command. This stops a picture that hangs.
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
-for app in TextEdit Calculator Notes Preview; do open -g -a "$app"; done
+for app in TextEdit Calculator Notes Safari; do open -g -a "$app"; done
 sleep 6
-# Safari last and in front, so one app counts as in use.
-open -a Safari
+# Preview last and in front, so one app near the top of the list counts as in use.
+open -a Preview
 sleep 4
 
 cat > "$STORE/auto-quit.json" <<JSON
@@ -47,8 +47,8 @@ entry() {
 # app a different time left. Swab removes the file when it quits.
 seed() {
     local apps
-    apps=$( { entry com.apple.TextEdit TextEdit 48; entry com.apple.calculator Calculator 7;
-              entry com.apple.Notes Notes 30; entry com.apple.Preview Preview 21; } | paste -sd, -)
+    apps=$( { entry com.apple.TextEdit TextEdit 7; entry com.apple.calculator Calculator 48;
+              entry com.apple.Notes Notes 30; entry com.apple.Safari Safari 21; } | paste -sd, -)
     echo "{\"updatedAt\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\", \"agentPID\": 1, \"accessibilityGranted\": false, \"apps\": [$apps]}" \
         > "$STORE/auto-quit-state.json"
 }
@@ -63,12 +63,15 @@ shot() {
 
 english=(-AppleLanguages "(en)")
 portuguese=(-AppleLanguages "(pt-BR)")
+# An older build has no --dark, but every app takes the appearance as a preference.
+dark=(-AppleInterfaceStyle Dark)
 
 if [[ "$BASIC" == "--basic" ]]; then
-    shot quit-en "${english[@]}" -openSection autoQuit
-    shot quit-pt "${portuguese[@]}" -openSection autoQuit
-    shot clean-en "${english[@]}" -openSection targets
-    shot processes-en "${english[@]}" -openSection processes
+    shot quit-en "${dark[@]}" "${english[@]}" -openSection autoQuit
+    shot quit-pt "${dark[@]}" "${portuguese[@]}" -openSection autoQuit
+    shot quit-en-light "${english[@]}" -openSection autoQuit
+    shot clean-en "${dark[@]}" "${english[@]}" -openSection targets
+    shot processes-en "${dark[@]}" "${english[@]}" -openSection processes
 else
     for language in en pt; do
         if [[ $language == en ]]; then follow=("${english[@]}"); else follow=("${portuguese[@]}"); fi
