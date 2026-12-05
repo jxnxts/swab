@@ -1,0 +1,42 @@
+name: Demo
+
+# Records docs/demo.gif from docs/demo.tape with the real binary, and takes a
+# picture of the menu bar panel. Run it by hand, or change the tape.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - docs/demo.tape
+      - .github/workflows/demo.yml
+
+jobs:
+  record:
+    name: Record the demo
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          ./scripts/build-app.sh
+          mkdir -p "$HOME/bin"
+          cp .build/release/swab "$HOME/bin/swab"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Install VHS
+        run: brew install vhs
+      - name: Record
+        run: vhs docs/demo.tape
+      - name: Picture of the panel
+        continue-on-error: true
+        run: |
+          build/Swab.app/Contents/MacOS/Swab --snapshot "$PWD/docs/panel.png"
+          ls -l docs/panel.png
+      - name: Try auto-quit on TextEdit
+        continue-on-error: true
+        run: ./scripts/check-auto-quit.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: |
+            docs/demo.gif
+            docs/panel.png
