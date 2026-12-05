@@ -15,6 +15,13 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/SwabApp "$APP/Contents/MacOS/Swab"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# The languages. plutil stops the build on a .strings file with a syntax error.
+for lproj in Resources/*.lproj; do
+    mkdir -p "$APP/Contents/Resources/$(basename "$lproj")"
+    for strings in "$lproj"/*.strings; do
+        plutil -convert binary1 -o "$APP/Contents/Resources/$(basename "$lproj")/$(basename "$strings")" "$strings"
+    done
+done
 codesign --force --sign - "$APP"
 echo "Built $APP"
 echo "Built .build/release/swab"

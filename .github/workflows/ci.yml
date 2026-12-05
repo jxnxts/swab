@@ -26,6 +26,9 @@ jobs:
         run: |
           plutil -lint build/Swab.app/Contents/Info.plist
           codesign --verify build/Swab.app
+          # The Portuguese table made it into the bundle, accents intact.
+          plutil -p build/Swab.app/Contents/Resources/pt-BR.lproj/Localizable.strings | grep -q '"Memory" => "Memória"'
+          plutil -p build/Swab.app/Contents/Resources/pt-BR.lproj/InfoPlist.strings | grep -q NSAppleEventsUsageDescription
       - name: Run the command
         run: |
           swab=.build/release/swab

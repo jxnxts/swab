@@ -28,16 +28,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // For working on the panel: `SwabApp --window` shows it in a plain window,
-        // and `--snapshot <file>` saves a picture of it and quits.
+        // and `--snapshot <file>` saves a picture of it and quits. With either,
+        // `--settings` opens the settings page, `--confirm-clean` the question
+        // before deleting, and `--dark` or `--light` picks the appearance.
+        // Preferences can be set for one run the usual macOS way, for example
+        // `-language pt-BR -openSection autoQuit`.
         let arguments = CommandLine.arguments
-        guard arguments.contains("--window") || arguments.contains("--snapshot") else { return }
-        showPanelWindow()
-        if let flag = arguments.firstIndex(of: "--snapshot"), arguments.count > flag + 1 {
-            let path = arguments[flag + 1]
+        let snapshot = arguments.firstIndex(of: "--snapshot").flatMap { flag in
+            arguments.count > flag + 1 ? arguments[flag + 1] : nil
+        }
+        guard arguments.contains("--window") || snapshot != nil else { return }
+        if arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if arguments.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
+        showPanelWindow(
+            settings: arguments.contains("--settings"), confirmingClean: arguments.contains("--confirm-clean"),
+            likeTheMenuBarPanel: snapshot != nil)
+        if let snapshot {
             Task { @MainActor in
                 // Long enough for the first readings and the sizes to come in.
                 try? await Task.sleep(for: .seconds(8))
-                self.saveSnapshot(to: path)
+                self.saveSnapshot(to: snapshot)
                 NSApp.terminate(nil)
             }
         }
@@ -47,14 +57,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppModel.shared.autoQuit.stop()
     }
 
-    private func showPanelWindow() {
-        let controller = NSHostingController(rootView: PanelView(model: AppModel.shared))
-        let window = NSWindow(contentViewController: controller)
+    private func showPanelWindow(settings: Bool, confirmingClean: Bool, likeTheMenuBarPanel: Bool) {
+        let controller = NSHostingController(rootView: PanelView(
+            model: AppModel.shared, showingSettings: settings, confirmingClean: confirmingClean))
+        let window: NSWindow
+        if likeTheMenuBarPanel {
+            // The menu bar panel takes the keyboard without making Swab the app in
+            // front, so the app you were using still counts as in use. A picture
+            // of the panel has to show the same thing.
+            let panel = NSPanel(
+                contentRect: .zero, styleMask: [.titled, .closable, .nonactivatingPanel],
+                backing: .buffered, defer: false)
+            panel.hidesOnDeactivate = false
+            panel.contentViewController = controller
+            panel.setContentSize(controller.view.fittingSize)
+            window = panel
+        } else {
+            window = NSWindow(contentViewController: controller)
+            window.styleMask = [.titled, .closable]
+        }
         window.title = SwabInfo.name
-        window.styleMask = [.titled, .closable]
         window.center()
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if !likeTheMenuBarPanel { NSApp.activate(ignoringOtherApps: true) }
         self.window = window
     }
 

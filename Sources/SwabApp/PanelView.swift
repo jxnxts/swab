@@ -6,7 +6,14 @@ struct PanelView: View {
     @Bindable var model: AppModel
     @AppStorage("selectedMetric") private var metric: Metric = .cpu
     @AppStorage("openSection") private var openSection: PanelSection = .processes
-    @State private var confirmingClean = false
+    @State private var confirmingClean: Bool
+    @State private var showingSettings: Bool
+
+    init(model: AppModel, showingSettings: Bool = false, confirmingClean: Bool = false) {
+        self.model = model
+        _showingSettings = State(initialValue: showingSettings)
+        _confirmingClean = State(initialValue: confirmingClean)
+    }
 
     var body: some View {
         // MenuBarExtra sizes its window from the view's own size, so the panel is
@@ -14,17 +21,27 @@ struct PanelView: View {
         // the window open with zero height). Only the lists scroll, each inside
         // an area with a fixed height.
         VStack(alignment: .leading, spacing: Space.l) {
-            header
-            metrics
-            detail
-            actions
-            status
-            VStack(alignment: .leading, spacing: Space.xs) {
-                processes
-                targets
-                autoQuit
+            if showingSettings {
+                SettingsView(model: model) { showingSettings = false }
+            } else {
+                header
+                metrics
+                detail
+                actions
+                status
+                // The question about deleting has the panel to itself.
+                if !confirmingClean {
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        processes
+                        targets
+                        quitUnused
+                    }
+                }
             }
         }
+        // Every word is looked up again when the language changes.
+        .id(model.language)
+        .environment(\.locale, L10n.locale)
         .padding(Space.xl)
         .frame(width: 350)
         .fixedSize(horizontal: false, vertical: true)
@@ -32,45 +49,47 @@ struct PanelView: View {
             model.tick()
             if model.sizes.isEmpty { model.scan() }
         }
-        .onDisappear { confirmingClean = false }
+        .onDisappear {
+            confirmingClean = false
+            showingSettings = false
+        }
+        .onChange(of: model.lastResult) { _, result in
+            if let result { AccessibilityNotification.Announcement(result).post() }
+        }
     }
 
     // MARK: Header
 
     private var header: some View {
         HStack(spacing: Space.m) {
-            Text(SwabInfo.name).font(.headline)
+            Text(SwabInfo.name)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             if let warning {
                 Text(warning.text)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(warning.tint)
+                    .lineLimit(1)
             }
             Spacer()
-            Menu {
-                Toggle("Show memory in the menu bar", isOn: $model.showPercent)
-                Toggle("Show CPU in the menu bar", isOn: $model.showCPU)
-                Toggle("Notify when memory or disk is critical", isOn: $model.notifyAlerts)
-                Toggle("Open at login", isOn: Binding(
-                    get: { model.launchAtLogin },
-                    set: { model.setLaunchAtLogin($0) }))
-                Divider()
-                Button("Quit Swab") { NSApp.terminate(nil) }
-            } label: {
+            Button { showingSettings = true } label: {
                 Image(systemName: "gearshape")
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .frame(width: 24, height: 24)
-            .help("Settings")
-            .accessibilityLabel("Settings")
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .keyboardShortcut(",", modifiers: .command)
+            .help(L("Settings"))
+            .accessibilityLabel(L("Settings"))
         }
     }
 
     /// Shown next to the name only when something needs attention.
     private var warning: (text: String, tint: Color)? {
-        if model.memory.pressure == .critical { return ("Memory pressure is critical", .red) }
-        if model.disk.free < AppModel.lowDisk { return ("The disk is almost full", .red) }
-        if model.memory.pressure == .warning { return ("Memory pressure is high", .orange) }
+        if model.memory.pressure == .critical { return (L("Memory pressure is critical"), .red) }
+        if model.disk.free < AppModel.lowDisk { return (L("The disk is almost full"), .red) }
+        if model.memory.pressure == .warning { return (L("Memory pressure is high"), .orange) }
         return nil
     }
 
@@ -84,14 +103,14 @@ struct PanelView: View {
         HStack(spacing: Space.s) {
             MetricTile(title: "CPU", value: formatPercent(model.cpu.used), fraction: model.cpu.used,
                        tint: cpuTint, selected: shownMetric == .cpu) { metric = .cpu }
-            MetricTile(title: "Memory", value: formatPercent(model.memory.usedFraction),
+            MetricTile(title: L("Memory"), value: formatPercent(model.memory.usedFraction),
                        fraction: model.memory.usedFraction,
                        tint: memoryTint, selected: shownMetric == .memory) { metric = .memory }
-            MetricTile(title: "Disk", value: formatPercent(model.disk.usedFraction),
+            MetricTile(title: L("Disk"), value: formatPercent(model.disk.usedFraction),
                        fraction: model.disk.usedFraction,
                        tint: diskTint, selected: shownMetric == .disk) { metric = .disk }
             if let battery = model.battery {
-                MetricTile(title: "Battery", value: "\(battery.percent)%",
+                MetricTile(title: L("Battery"), value: "\(battery.percent)%",
                            fraction: Double(battery.percent) / 100,
                            tint: batteryTint(battery), selected: shownMetric == .battery) { metric = .battery }
             }
@@ -104,30 +123,30 @@ struct PanelView: View {
         case .cpu:
             MetricDetail(
                 title: "CPU",
-                primary: "User \(formatPercent(model.cpu.user)), system \(formatPercent(model.cpu.system))"
+                primary: L("User %@, system %@", formatPercent(model.cpu.user), formatPercent(model.cpu.system))
             ) { history(model.cpuHistory, tint: cpuTint) }
         case .memory:
             MetricDetail(
-                title: "Memory",
-                primary: "\(formatBytes(model.memory.used)) of \(formatBytes(model.memory.total))",
+                title: L("Memory"),
+                primary: L("%@ of %@", Wording.bytes(model.memory.used), Wording.bytes(model.memory.total)),
                 secondary: memoryDetail
             ) { history(model.memoryHistory, tint: memoryTint) }
         case .disk:
             MetricDetail(
-                title: "Disk",
-                primary: "\(formatBytes(model.disk.free)) free of \(formatBytes(model.disk.total))"
+                title: L("Disk"),
+                primary: L("%@ free of %@", Wording.bytes(model.disk.free), Wording.bytes(model.disk.total))
             ) { EmptyView() }
         case .battery:
             if let battery = model.battery {
-                MetricDetail(title: "Battery", primary: batteryDetail(battery)) { EmptyView() }
+                MetricDetail(title: L("Battery"), primary: batteryDetail(battery)) { EmptyView() }
             }
         }
     }
 
     private var memoryDetail: String {
-        var text = "Pressure \(model.memory.pressure.label), \(formatBytes(model.memory.cached)) file cache"
-        if model.memory.swapUsed > 0 { text += ", \(formatBytes(model.memory.swapUsed)) swap" }
-        return text
+        var parts = [Wording.pressure(model.memory.pressure), L("%@ file cache", Wording.bytes(model.memory.cached))]
+        if model.memory.swapUsed > 0 { parts.append(L("%@ swap", Wording.bytes(model.memory.swapUsed))) }
+        return parts.joined(separator: ", ")
     }
 
     private func history(_ values: [Double], tint: Color) -> some View {
@@ -136,26 +155,23 @@ struct PanelView: View {
 
     // MARK: Actions
 
-    private var selectedTargets: [CleanTarget] {
-        Catalog.targets.filter { model.enabled.contains($0.id) }
-    }
-
     @ViewBuilder
     private var actions: some View {
         if confirmingClean {
             cleanConfirmation
         } else {
+            let selected = model.selectedTargets
             HStack(spacing: Space.m) {
                 Button { confirmingClean = true } label: {
                     HStack(spacing: Space.s) {
                         // The title never truncates. The size gives way.
-                        Text("Clean up")
+                        Text(L("Clean up"))
                             .lineLimit(1)
                             .fixedSize()
                             .layoutPriority(2)
                         Spacer(minLength: 0)
-                        if !model.scanning && !selectedTargets.isEmpty {
-                            Text(formatBytes(model.selectedSize))
+                        if !model.scanning && !selected.isEmpty {
+                            Text(Wording.bytes(model.selectedSize))
                                 .monospacedDigit()
                                 .font(.callout)
                                 .lineLimit(1)
@@ -166,49 +182,67 @@ struct PanelView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(selectedTargets.isEmpty)
-                .help(selectedTargets.isEmpty
-                      ? "Select a category under What to clean first"
-                      : "Deletes the categories selected under What to clean. Asks first.")
+                .disabled(selected.isEmpty || model.nothingToClean)
+                .help(cleanHelp)
 
                 Button { model.freeMemory() } label: {
-                    Text("Free memory").lineLimit(1).fixedSize()
+                    Text(L("Free memory")).lineLimit(1).fixedSize()
                 }
                 .buttonStyle(.bordered)
                 .fixedSize()
-                .help("Flushes the file cache from memory. Deletes nothing, and asks for an admin password.")
+                .help(L("Flushes the file cache from memory. Deletes nothing, and asks for an admin password."))
             }
             .controlSize(.large)
             .disabled(model.busy != nil)
         }
     }
 
-    /// Asks before deleting, with the total and the categories.
+    private var cleanHelp: String {
+        if model.selectedTargets.isEmpty { return L("Switch on a category under What to clean first.") }
+        if model.nothingToClean { return L("Nothing to delete right now.") }
+        return L("Lists what is switched on under What to clean, and asks before it deletes.")
+    }
+
+    /// Asks before deleting: the total, then every category with its size.
     private var cleanConfirmation: some View {
-        let selected = selectedTargets
+        let selected = model.selectedTargets
         let unmeasured = selected.filter { model.sizes.keys.contains($0.id) && (model.sizes[$0.id] ?? nil) == nil }
+        let total = Wording.bytes(model.selectedSize)
         return VStack(alignment: .leading, spacing: Space.m) {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(confirmationTitle(selected.count))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                Text(selected.map(\.title).joined(separator: ", "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-                if !unmeasured.isEmpty {
-                    Text("The total leaves out \(unmeasured.map(\.title).joined(separator: ", ")).")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+            Text(model.scanning
+                 ? Wording.categories(selected.count)
+                 : L("%@ in %@", total, Wording.categories(selected.count)))
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: Space.xs) {
+                ForEach(selected) { target in
+                    HStack(spacing: Space.m) {
+                        Text(L(target.title)).lineLimit(1)
+                        Spacer(minLength: Space.s)
+                        Text(sizeText(target))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .font(.caption)
+            Text(L("Apps and tools rebuild these files when they need them. Deleting cannot be undone."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !unmeasured.isEmpty {
+                Text(L("The total leaves out %@.", unmeasured.map { L($0.title) }.joined(separator: ", ")))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: Space.m) {
                 Spacer()
-                Button("Cancel") { confirmingClean = false }
+                Button(L("Cancel")) { confirmingClean = false }
                     .keyboardShortcut(.cancelAction)
-                Button("Delete") {
+                Button(model.scanning ? L("Delete") : L("Delete %@", total)) {
                     confirmingClean = false
                     model.cleanUp()
                 }
@@ -222,10 +256,10 @@ struct PanelView: View {
         .groupedBox()
     }
 
-    private func confirmationTitle(_ count: Int) -> String {
-        let categories = count == 1 ? "1 category" : "\(count) categories"
-        if model.scanning { return "Delete \(categories)? This cannot be undone." }
-        return "Delete \(formatBytes(model.selectedSize)) from \(categories)? This cannot be undone."
+    private func sizeText(_ target: CleanTarget) -> String {
+        guard model.sizes.keys.contains(target.id) else { return L("measuring") }
+        guard let size = model.sizes[target.id] ?? nil else { return L(target.unmeasured) }
+        return Wording.bytes(size)
     }
 
     @ViewBuilder
@@ -242,7 +276,7 @@ struct PanelView: View {
             Text(result)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -256,24 +290,30 @@ struct PanelView: View {
     /// About five rows. Shrinks on short screens so the whole panel fits without scrolling.
     private var listHeight: CGFloat {
         let screen = NSScreen.main?.visibleFrame.height ?? 800
-        return max(112, min(176, screen - 560))
+        return max(112, min(180, screen - 600))
     }
 
     private var processes: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            SectionHeader(title: "Processes", expanded: openSection == .processes, toggle: { toggle(.processes) }) {
+            SectionHeader(
+                title: L("Processes"), expanded: openSection == .processes, shortcut: "1",
+                toggle: { toggle(.processes) }
+            ) {
                 if openSection == .processes {
-                    Picker("Sort by", selection: $model.processSort) {
-                        Text("Memory").tag(ProcessSort.memory)
-                        Text("CPU").tag(ProcessSort.cpu)
+                    Picker(L("Sort by"), selection: $model.processSort) {
+                        Text(L("Memory")).tag(ProcessSort.memory)
+                        Text(verbatim: "CPU").tag(ProcessSort.cpu)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
                     .controlSize(.small)
+                } else if let top = model.groups.first {
+                    SectionSummary(text: "\(top.name), \(value(of: top))")
                 }
             }
             if openSection == .processes {
+                SectionNote(text: L("What is using the most memory or CPU. Quit one to free what it holds."))
                 VStack(spacing: 0) {
                     if model.groups.isEmpty {
                         ProgressView()
@@ -291,9 +331,16 @@ struct PanelView: View {
         }
     }
 
+    private func value(of group: ProcessGroup) -> String {
+        model.processSort == .cpu ? "\(Int(group.cpu.rounded()))%" : Wording.bytes(group.bytes)
+    }
+
     private var targets: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            SectionHeader(title: "What to clean", expanded: openSection == .targets, toggle: { toggle(.targets) }) {
+            SectionHeader(
+                title: L("What to clean"), expanded: openSection == .targets, shortcut: "2",
+                toggle: { toggle(.targets) }
+            ) {
                 if model.scanning {
                     ProgressView().controlSize(.mini)
                 } else if openSection == .targets {
@@ -304,16 +351,14 @@ struct PanelView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .help("Measure again")
-                    .accessibilityLabel("Measure again")
+                    .help(L("Measure again"))
+                    .accessibilityLabel(L("Measure again"))
                 } else {
-                    Text("\(selectedTargets.count) of \(Catalog.targets.count)")
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                    SectionSummary(text: L("%lld of %lld", model.selectedTargets.count, Catalog.targets.count))
                 }
             }
             if openSection == .targets {
+                SectionNote(text: L("Files that apps and tools rebuild when they need them. Clean up deletes what is switched on here."))
                 ScrollView(.vertical) {
                     VStack(spacing: 0) {
                         ForEach(Catalog.targets) { target in
@@ -336,71 +381,87 @@ struct PanelView: View {
         }
     }
 
-    // MARK: Auto-quit
+    // MARK: Quit unused apps
 
-    private var autoQuit: some View {
+    private var quitUnused: some View {
         let settings = model.quitSettings
         let anyOn = settings.idleQuit || settings.lastWindowQuit
+        let now = Date()
         return VStack(alignment: .leading, spacing: Space.xs) {
-            SectionHeader(title: "Auto-quit", expanded: openSection == .autoQuit, toggle: { toggle(.autoQuit) }) {
-                if openSection != .autoQuit {
-                    Text(anyOn ? "On" : "Off")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+            SectionHeader(
+                title: L("Quit unused apps"), expanded: openSection == .autoQuit, shortcut: "3",
+                toggle: { toggle(.autoQuit) }
+            ) {
+                SectionSummary(text: quitSummary(settings, now: now))
             }
             if openSection == .autoQuit {
+                SectionNote(text: L("Swab quits apps the way Command-Q does, so an app with unsaved work asks you first."))
                 VStack(alignment: .leading, spacing: Space.m) {
-                    HStack(spacing: Space.s) {
-                        Toggle("Quit apps left unused for", isOn: Binding(
-                            get: { settings.idleQuit },
-                            set: { model.setIdleQuit($0) }))
-                        Picker("Idle time", selection: Binding(
+                    SwitchRow(
+                        title: L("When unused for"), spoken: L("Quit apps left unused"),
+                        isOn: Binding(get: { settings.idleQuit }, set: { model.setIdleQuit($0) })
+                    ) {
+                        Picker(L("Time unused"), selection: Binding(
                             get: { settings.idleMinutes },
                             set: { model.setIdleMinutes($0) })
                         ) {
                             ForEach(AutoQuit.steps, id: \.self) { minutes in
-                                Text(Self.stepLabel(minutes)).tag(minutes)
+                                Text(Wording.step(minutes)).tag(minutes)
                             }
                         }
                         .labelsHidden()
                         .fixedSize()
+                        .controlSize(.small)
                         .disabled(!settings.idleQuit)
                     }
-                    Toggle("Quit apps when their last window closes", isOn: Binding(
-                        get: { settings.lastWindowQuit },
-                        set: { model.setLastWindowQuit($0) }))
+                    SwitchRow(
+                        title: L("When the last window closes"),
+                        spoken: L("Quit apps when their last window closes"),
+                        isOn: Binding(get: { settings.lastWindowQuit }, set: { model.setLastWindowQuit($0) }))
                     if settings.lastWindowQuit && !model.accessibilityGranted {
                         HStack(spacing: Space.m) {
-                            Text("Counting windows needs Accessibility access.")
+                            Text(L("Counting windows needs Accessibility access."))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
-                            Button("Open Settings") { model.openAccessibilitySettings() }
+                            Button(L("Open Settings")) { model.openAccessibilitySettings() }
                                 .controlSize(.small)
                         }
                     }
                 }
-                .toggleStyle(.checkbox)
-                .padding(Space.l)
+                .padding(.horizontal, Space.l)
+                .padding(.vertical, Space.m)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .groupedBox()
 
-                if anyOn && !model.quitApps.isEmpty {
-                    let now = Date()
-                    ScrollView(.vertical) {
-                        VStack(spacing: 0) {
-                            ForEach(model.quitApps) { app in
-                                QuitRow(
-                                    app: app, settings: settings, now: now,
-                                    onExclude: { model.setExcluded($0, app, lastWindow: $1) },
-                                    onRestart: { model.restartTimer(app) })
+                if !anyOn {
+                    emptyState(L("Switch on a rule to see which apps Swab will quit, and when."))
+                } else if model.quitApps.isEmpty {
+                    emptyState(L("No other apps are open."))
+                } else {
+                    VStack(spacing: 0) {
+                        Text(L("Keep open"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.horizontal, Space.m + Space.xs)
+                            .padding(.top, Space.s)
+                            .accessibilityHidden(true)
+                        ScrollView(.vertical) {
+                            VStack(spacing: 0) {
+                                ForEach(model.quitApps) { app in
+                                    QuitRow(
+                                        app: app, settings: settings, now: now,
+                                        onKeepOpen: { model.setKeptOpen($0, app) },
+                                        onExclude: { model.setExcluded($0, app, lastWindow: $1) },
+                                        onRestart: { model.restartTimer(app) })
+                                }
                             }
+                            .padding(Space.xs)
                         }
-                        .padding(Space.xs)
+                        .frame(height: min(listHeight, CGFloat(model.quitApps.count) * QuitRow.height + Space.xs * 2))
                     }
-                    .frame(height: min(listHeight, CGFloat(model.quitApps.count) * 28 + Space.xs * 2))
                     .groupedBox()
                     .clipShape(RoundedRectangle(cornerRadius: Space.radius))
                 }
@@ -408,10 +469,21 @@ struct PanelView: View {
         }
     }
 
-    /// 480 as "8 hours", 15 as "15 minutes".
-    private static func stepLabel(_ minutes: Int) -> String {
-        if minutes < 60 { return "\(minutes) minutes" }
-        return minutes == 60 ? "1 hour" : "\(minutes / 60) hours"
+    /// "Off", or the app that goes first and when: "Slack in 12 min".
+    private func quitSummary(_ settings: AutoQuitSettings, now: Date) -> String {
+        guard settings.idleQuit || settings.lastWindowQuit else { return L("Off") }
+        guard let next = AutoQuit.next(model.quitApps, settings: settings, now: now) else { return L("On") }
+        return L("%@ in %@", next.app.name, Wording.timeLeft(seconds: next.secondsLeft))
+    }
+
+    private func emptyState(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Space.l)
+            .groupedBox()
     }
 
     // MARK: Colors and wording
@@ -439,9 +511,9 @@ struct PanelView: View {
 
     private func batteryDetail(_ battery: BatterySnapshot) -> String {
         if battery.charging {
-            return battery.minutesLeft.map { "Charging, full in \(formatMinutes($0))" } ?? "Charging"
+            return battery.minutesLeft.map { L("Charging, full in %@", Wording.duration(minutes: $0)) } ?? L("Charging")
         }
-        if battery.pluggedIn { return "Plugged in, not charging" }
-        return battery.minutesLeft.map { "On battery, \(formatMinutes($0)) left" } ?? "On battery"
+        if battery.pluggedIn { return L("Plugged in, not charging") }
+        return battery.minutesLeft.map { L("On battery, %@ left", Wording.duration(minutes: $0)) } ?? L("On battery")
     }
 }

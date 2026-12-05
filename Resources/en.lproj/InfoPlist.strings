@@ -1,0 +1,2 @@
+/* What macOS shows when Swab first asks to control another app. */
+"NSAppleEventsUsageDescription" = "Swab asks Finder to empty the Trash, and asks for your password to flush the file cache from memory.";

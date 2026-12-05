@@ -42,8 +42,22 @@ final class AppModel {
         }
     }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
+    /// The language of the panel. System follows the Mac.
+    var language: AppLanguage {
+        didSet {
+            guard language != oldValue else { return }
+            if language == .system {
+                UserDefaults.standard.removeObject(forKey: L10n.defaultsKey)
+            } else {
+                UserDefaults.standard.set(language.rawValue, forKey: L10n.defaultsKey)
+            }
+            L10n.use(language)
+            // Written in the language that was in use until now.
+            lastResult = nil
+        }
+    }
 
-    // Auto-quit. The agent owns the truth, these mirror it so the panel redraws.
+    // Quit unused apps. The agent owns the truth, these mirror it so the panel redraws.
     @ObservationIgnored let autoQuit = AutoQuitAgent()
     var quitSettings = AutoQuitSettings()
     var quitApps: [TrackedApp] = []
@@ -66,6 +80,7 @@ final class AppModel {
         showPercent = defaults.bool(forKey: "showPercent")
         showCPU = defaults.bool(forKey: "showCPU")
         notifyAlerts = defaults.bool(forKey: "notifyAlerts")
+        language = defaults.string(forKey: L10n.defaultsKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
         _ = cpuSampler.sample() // the first reading is only the baseline
 
         let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
@@ -80,9 +95,10 @@ final class AppModel {
             guard let self else { return }
             switch reason {
             case .idle:
-                self.lastResult = "Asked \(name) to quit after \(AutoQuit.formatStep(self.quitSettings.idleMinutes)) unused."
+                self.lastResult = L(
+                    "Asked %@ to quit after %@ unused.", name, Wording.step(self.quitSettings.idleMinutes))
             case .lastWindow:
-                self.lastResult = "Asked \(name) to quit after its last window closed."
+                self.lastResult = L("Asked %@ to quit after its last window closed.", name)
             }
         }
         autoQuit.start()
@@ -116,8 +132,19 @@ final class AppModel {
         }
     }
 
+    var selectedTargets: [CleanTarget] {
+        Catalog.targets.filter { enabled.contains($0.id) }
+    }
+
     var selectedSize: Int64 {
-        Catalog.targets.filter { enabled.contains($0.id) }.compactMap { sizes[$0.id] ?? nil }.reduce(0, +)
+        selectedTargets.compactMap { sizes[$0.id] ?? nil }.reduce(0, +)
+    }
+
+    /// True when everything selected was measured and came out empty.
+    var nothingToClean: Bool {
+        !scanning && !selectedTargets.isEmpty && selectedTargets.allSatisfy { target in
+            sizes.keys.contains(target.id) && (sizes[target.id] ?? nil) == 0
+        }
     }
 
     func tick() {
@@ -147,12 +174,12 @@ final class AppModel {
         if needsAttention && !alerted {
             if memory.pressure == .critical {
                 Alerts.send(
-                    title: "Memory pressure is critical",
-                    body: "Open Swab to see what is using the memory.")
+                    title: L("Memory pressure is critical"),
+                    body: L("Open Swab to see what is using the memory."))
             } else {
                 Alerts.send(
-                    title: "The disk is almost full",
-                    body: "\(formatBytes(disk.free)) left. Open Swab to clean up.")
+                    title: L("The disk is almost full"),
+                    body: L("%@ left. Open Swab to clean up.", Wording.bytes(disk.free)))
             }
         }
         alerted = needsAttention
@@ -178,16 +205,16 @@ final class AppModel {
 
     func cleanUp() {
         guard busy == nil else { return }
-        let selected = Catalog.targets.filter { enabled.contains($0.id) }
+        let selected = selectedTargets
         guard !selected.isEmpty else { return }
         let diskBefore = SystemStats.disk().free
-        busy = "Deleting…"
+        busy = L("Deleting…")
         lastResult = nil
 
         Task.detached(priority: .userInitiated) {
             var removed: Int64 = 0
             for target in selected {
-                await MainActor.run { self.busy = "Deleting \(target.title)…" }
+                await MainActor.run { self.busy = L("Deleting %@…", L(target.title)) }
                 removed += Cleaner.clean(target)
             }
             let diskAfter = SystemStats.disk().free
@@ -195,11 +222,10 @@ final class AppModel {
             await MainActor.run {
                 self.busy = nil
                 self.disk = SystemStats.disk()
-                var text = "Deleted \(formatBytes(totalRemoved))."
-                if diskAfter != diskBefore {
-                    text += " Free disk space went from \(formatBytes(diskBefore)) to \(formatBytes(diskAfter))."
-                }
-                self.lastResult = text
+                self.lastResult = diskAfter == diskBefore
+                    ? L("Deleted %@.", Wording.bytes(totalRemoved))
+                    : L("Deleted %@. Free disk space went from %@ to %@.",
+                        Wording.bytes(totalRemoved), Wording.bytes(diskBefore), Wording.bytes(diskAfter))
                 self.scan()
             }
         }
@@ -208,7 +234,7 @@ final class AppModel {
     func freeMemory() {
         guard busy == nil else { return }
         let cachedBefore = memory.cached
-        busy = "Flushing the file cache…"
+        busy = L("Flushing the file cache…")
         lastResult = nil
 
         Task.detached(priority: .userInitiated) {
@@ -221,11 +247,11 @@ final class AppModel {
                 switch outcome {
                 case .done:
                     let freed = cachedBefore > after.cached ? cachedBefore - after.cached : 0
-                    self.lastResult = "Flushed \(formatBytes(freed)) of file cache from memory."
+                    self.lastResult = L("Flushed %@ of file cache from memory.", Wording.bytes(freed))
                 case .cancelled:
-                    self.lastResult = "Cancelled. Nothing was changed."
+                    self.lastResult = L("Cancelled. Nothing was changed.")
                 case .failed:
-                    self.lastResult = "The purge did not run. It needs an admin password."
+                    self.lastResult = L("Memory was not freed. It needs an admin password.")
                 }
             }
         }
@@ -233,7 +259,7 @@ final class AppModel {
 
     func terminate(_ group: ProcessGroup) {
         ProcessMonitor.terminate(group)
-        lastResult = "Asked \(group.name) to quit."
+        lastResult = L("Asked %@ to quit.", group.name)
         Task {
             try? await Task.sleep(for: .seconds(2))
             tick()
@@ -244,12 +270,12 @@ final class AppModel {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            lastResult = "Could not change the login item. \(error.localizedDescription)"
+            lastResult = L("Could not change the login item. %@", error.localizedDescription)
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
-    // MARK: Auto-quit
+    // MARK: Quit unused apps
 
     private func mirrorAutoQuit() {
         if quitSettings != autoQuit.settings { quitSettings = autoQuit.settings }
@@ -275,8 +301,14 @@ final class AppModel {
         autoQuit.update { $0.setExcluded(excluded, app.bundleID, lastWindow: lastWindow) }
     }
 
+    /// Keep open covers both rules, so one switch protects an app whatever is turned on.
+    func setKeptOpen(_ kept: Bool, _ app: TrackedApp) {
+        autoQuit.update { $0.setKeptOpen(kept, app.bundleID) }
+    }
+
     func restartTimer(_ app: TrackedApp) {
         autoQuit.restartTimer(for: app.bundleID)
+        lastResult = L("Restarted the timer of %@.", app.name)
     }
 
     func openAccessibilitySettings() {

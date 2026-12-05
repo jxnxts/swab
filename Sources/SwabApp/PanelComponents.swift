@@ -10,6 +10,7 @@ enum Metric: String {
 }
 
 /// The section of the panel that is open. One at a time, so the panel always fits the screen.
+/// The raw values are saved in the preferences, so `autoQuit` keeps the feature's first name.
 enum PanelSection: String {
     case none, processes, targets, autoQuit
 }
@@ -54,6 +55,7 @@ struct RingGauge: View {
     let fraction: Double
     let tint: Color
     var lineWidth: CGFloat = 4
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -64,7 +66,7 @@ struct RingGauge: View {
                 .rotationEffect(.degrees(-90))
         }
         .padding(lineWidth / 2)
-        .animation(.easeOut(duration: 0.35), value: fraction)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: fraction)
     }
 }
 
@@ -202,10 +204,13 @@ struct MetricDetail<Graphic: View>: View {
 
 // MARK: Sections
 
-/// A header that opens or closes its section when clicked.
+/// A header that opens or closes its section when clicked. `trailing` holds the
+/// section's summary while it is closed, or its controls while it is open.
 struct SectionHeader<Trailing: View>: View {
     let title: String
     let expanded: Bool
+    /// Command plus this key opens the section.
+    var shortcut: KeyEquivalent?
     let toggle: () -> Void
     @ViewBuilder var trailing: Trailing
 
@@ -217,23 +222,89 @@ struct SectionHeader<Trailing: View>: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(expanded ? 90 : 0))
-                        .frame(width: 12)
-                    Text(title).font(.subheadline.weight(.semibold))
+                        .frame(width: Space.l)
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize()
                     Spacer(minLength: Space.xs)
                 }
                 .frame(minHeight: 24)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .keyboardShortcut(shortcut.map { KeyboardShortcut($0, modifiers: .command) })
             .accessibilityLabel(title)
-            .accessibilityValue(expanded ? "open" : "closed")
+            .accessibilityValue(expanded ? L("open") : L("closed"))
+            .accessibilityAddTraits(.isHeader)
             trailing
         }
     }
 }
 
+/// The few words in a closed section's header that say what is inside.
+struct SectionSummary: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+    }
+}
+
+/// One or two sentences under an open section's header: what the section does.
+struct SectionNote: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, Space.l + Space.s)
+            .padding(.bottom, Space.xs)
+    }
+}
+
 // MARK: Rows
 
+/// A setting that is on or off: its name, an optional control, and a switch at the trailing edge.
+struct SwitchRow<Accessory: View>: View {
+    let title: String
+    /// What VoiceOver says, when the title only makes sense under its heading.
+    var spoken: String?
+    @Binding var isOn: Bool
+    @ViewBuilder var accessory: Accessory
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            Text(title)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            Spacer(minLength: Space.xs)
+            accessory
+            Toggle(spoken ?? title, isOn: $isOn)
+                .toggleStyle(.switch)
+                .labelsHidden()
+                .controlSize(.small)
+        }
+        .frame(minHeight: 24)
+    }
+}
+
+extension SwitchRow where Accessory == EmptyView {
+    init(title: String, spoken: String? = nil, isOn: Binding<Bool>) {
+        self.init(title: title, spoken: spoken, isOn: isOn) { EmptyView() }
+    }
+}
+
+/// A cleanup category: what it deletes, how much it holds, and a switch that includes it in Clean up.
 struct TargetRow: View {
     let target: CleanTarget
     let size: Int64?
@@ -243,14 +314,14 @@ struct TargetRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: Space.m) {
-            Toggle("", isOn: $isOn).toggleStyle(.checkbox).labelsHidden()
             VStack(alignment: .leading, spacing: 2) {
-                Text(target.title).lineLimit(1)
+                Text(L(target.title)).lineLimit(1)
                 if !target.detail.isEmpty {
-                    Text(target.detail)
+                    Text(L(target.detail))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
             Spacer(minLength: Space.s)
@@ -262,24 +333,32 @@ struct TargetRow: View {
                     .monospacedDigit()
                     .foregroundStyle(isOn ? HierarchicalShapeStyle.primary : .secondary)
             }
+            Toggle(L(target.title), isOn: $isOn)
+                .toggleStyle(.switch)
+                .labelsHidden()
+                .controlSize(.mini)
         }
         .padding(.horizontal, Space.m)
         .padding(.vertical, Space.xs)
-        .frame(minHeight: 28)
+        .frame(minHeight: 36)
         .contentShape(Rectangle())
         .onTapGesture { isOn.toggle() }
         .hoverHighlight()
-        .help(target.detail)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(target.detail.isEmpty ? target.title : "\(target.title), \(target.detail)")
-        .accessibilityValue("\(isOn ? "selected" : "not selected"), \(measured ? sizeText : "measuring")")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { isOn.toggle() }
+        .help(L(target.detail))
+        .accessibilityRepresentation {
+            Toggle(isOn: $isOn) { Text(spoken) }
+        }
     }
 
     private var sizeText: String {
-        guard let size else { return target.unmeasured }
-        return formatBytes(size)
+        guard let size else { return L(target.unmeasured) }
+        return Wording.bytes(size)
+    }
+
+    private var spoken: String {
+        var parts = [L(target.title), measured ? sizeText : L("measuring")]
+        if !target.detail.isEmpty { parts.append(L(target.detail)) }
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -313,13 +392,15 @@ struct ProcessRow: View {
             Text(group.name).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: Space.s)
             if confirming {
-                Button("Cancel") { confirming = false }
+                Button(L("Cancel")) { confirming = false }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                Button("Quit") { confirming = false; onQuit() }
+                    .keyboardShortcut(.cancelAction)
+                Button(L("Quit")) { confirming = false; onQuit() }
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
                     .controlSize(.small)
+                    .accessibilityLabel(L("Quit %@", group.name))
             } else {
                 Text(valueText)
                     .font(.caption)
@@ -327,13 +408,14 @@ struct ProcessRow: View {
                     .foregroundStyle(.secondary)
                 Button { confirming = true } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(hovering ? HierarchicalShapeStyle.secondary : .tertiary)
+                        .foregroundStyle(.secondary)
+                        .opacity(hovering ? 1 : 0.55)
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Quit \(group.name)")
-                .accessibilityLabel("Quit \(group.name)")
+                .help(L("Quit %@", group.name))
+                .accessibilityLabel(L("Quit %@", group.name))
             }
         }
         .padding(.leading, Space.m)
@@ -354,71 +436,77 @@ struct ProcessRow: View {
     }
 
     private var valueText: String {
-        sort == .cpu ? "\(Int(group.cpu.rounded()))%" : formatBytes(group.bytes)
+        sort == .cpu ? "\(Int(group.cpu.rounded()))%" : Wording.bytes(group.bytes)
     }
 
     private var summary: String {
-        var text = "\(formatBytes(group.bytes)) of memory, \(Int(group.cpu.rounded()))% CPU"
-        if group.pids.count > 1 { text += ", \(group.pids.count) processes" }
-        return text
+        var parts = [L("%@ of memory", Wording.bytes(group.bytes)), L("%lld%% CPU", Int(group.cpu.rounded()))]
+        if group.pids.count > 1 { parts.append(L("%lld processes", group.pids.count)) }
+        return parts.joined(separator: ", ")
     }
 }
 
-/// One running app in the auto-quit list: the time it has left, and a menu to exclude it or restart its timer.
+/// One open app under Quit unused apps: when it will be quit, and a switch that keeps it open.
 struct QuitRow: View {
     let app: TrackedApp
     let settings: AutoQuitSettings
     let now: Date
+    let onKeepOpen: (Bool) -> Void
     let onExclude: (_ excluded: Bool, _ lastWindow: Bool) -> Void
     let onRestart: () -> Void
 
+    static let height: CGFloat = 36
+
     var body: some View {
-        let standing = AutoQuit.standing(of: app, settings: settings, now: now)
+        let outlook = AutoQuit.outlook(of: app, settings: settings, now: now)
+        let keepOpen = Binding(get: { settings.keepsOpen(app.bundleID) }, set: onKeepOpen)
         HStack(spacing: Space.m) {
             AppIcon(path: NSRunningApplication(processIdentifier: app.pid)?.bundleURL?.path)
-            Text(app.name).lineLimit(1).truncationMode(.middle)
-            Spacer(minLength: Space.s)
-            Text(Self.text(for: standing))
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-            Menu {
-                if case .counting = standing {
-                    Button("Restart timer", action: onRestart)
-                    Divider()
-                }
-                Toggle("Never quit when idle", isOn: Binding(
-                    get: { settings.excludesFromIdleQuit(app.bundleID) },
-                    set: { onExclude($0, false) }))
-                Toggle("Stay open without windows", isOn: Binding(
-                    get: { settings.excludesFromLastWindowQuit(app.bundleID) },
-                    set: { onExclude($0, true) }))
-            } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 24, height: 24)
-                    .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(app.name).lineLimit(1).truncationMode(.middle)
+                Text(Self.text(for: outlook))
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .foregroundStyle(.secondary)
-            .accessibilityLabel("Options for \(app.name)")
+            Spacer(minLength: Space.s)
+            Toggle(L("Keep open"), isOn: keepOpen)
+                .toggleStyle(.switch)
+                .labelsHidden()
+                .controlSize(.mini)
         }
-        .padding(.leading, Space.m)
-        .padding(.trailing, Space.xs)
-        .frame(height: 28)
+        .padding(.horizontal, Space.m)
+        .frame(height: Self.height)
+        .contentShape(Rectangle())
         .hoverHighlight()
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(app.name)
-        .accessibilityValue(Self.text(for: standing))
+        .contextMenu {
+            if case .counting = outlook {
+                Button(L("Restart timer"), action: onRestart)
+                Divider()
+            }
+            Toggle(L("Keep open when unused"), isOn: Binding(
+                get: { settings.excludesFromIdleQuit(app.bundleID) },
+                set: { onExclude($0, false) }))
+            Toggle(L("Keep open without windows"), isOn: Binding(
+                get: { settings.excludesFromLastWindowQuit(app.bundleID) },
+                set: { onExclude($0, true) }))
+        }
+        .accessibilityRepresentation {
+            Toggle(isOn: keepOpen) {
+                Text([app.name, Self.text(for: outlook), L("Keep open")].joined(separator: ", "))
+            }
+            .accessibilityAction(named: Text(L("Restart timer")), onRestart)
+        }
     }
 
-    static func text(for standing: AutoQuit.Standing) -> String {
-        switch standing {
+    static func text(for outlook: AutoQuit.Outlook) -> String {
+        switch outlook {
         case .off: ""
-        case .excluded: "Never"
-        case .inUse: "In use"
-        case .counting(let seconds): AutoQuit.formatTimeLeft(seconds)
+        case .keptOpen: L("Kept open")
+        case .inUse: L("In use")
+        case .counting(let seconds): L("Quits in %@", Wording.timeLeft(seconds: seconds))
+        case .lastWindowOnly: L("Quits when its last window closes")
         }
     }
 }
