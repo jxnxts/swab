@@ -46,18 +46,15 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: ./scripts/check-auto-quit.sh
-      # The formula builds from main, and the repository may still be private,
-      # so git gets this job's token for the clone.
+      # The two commands from the README. The tap clones main, so the formula of
+      # this checkout is copied over the tapped one before the install.
       - name: Try the Homebrew formula
         continue-on-error: true
         timeout-minutes: 8
-        env:
-          TOKEN: ${{ github.token }}
         run: |
           rm "$HOME/bin/swab"
-          git config --global url."https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}".insteadOf "https://github.com/${GITHUB_REPOSITORY}"
-          brew tap-new --no-git jxnxts/swab
-          cp Formula/swab.rb "$(brew --repository)/Library/Taps/jxnxts/homebrew-swab/Formula/"
+          brew tap jxnxts/swab "https://github.com/${GITHUB_REPOSITORY}"
+          cp Formula/swab.rb "$(brew --repository jxnxts/swab)/Formula/swab.rb"
           brew install --HEAD jxnxts/swab/swab
           brew test jxnxts/swab/swab
           "$(brew --prefix)/bin/swab" --version
