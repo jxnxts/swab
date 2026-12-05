@@ -4,4 +4,3 @@ build/
 DerivedData/
 *.app
 .DS_Store
-.claude-ui-brief.md
