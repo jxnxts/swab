@@ -25,7 +25,7 @@ The parser, the output and the safety rules also build on Linux, where `swift te
 | `Sources/swab` | The entry point of the command |
 | `Sources/SwabApp` | The menu bar app |
 
-The commands reach the Mac through the `System` protocol. Tests pass in a fake, so no test measures a real disk or deletes a real file. Keep it that way: a new command gets its system access through `System`.
+The commands reach the Mac through the `System` protocol. Tests pass in a fake, so no test measures a real disk or deletes a real file. Keep it that way. A new command gets its system access through `System`.
 
 ## Adding a cleanup category
 
