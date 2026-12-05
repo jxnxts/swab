@@ -1,18 +1,20 @@
+import AppKit
 import Foundation
-import FaxinaCore
 import Observation
 import ServiceManagement
-
+import SwabCore
 
 @MainActor
 @Observable
 final class AppModel {
+    static let shared = AppModel()
+
     var memory = SystemStats.memory()
     var disk = SystemStats.disk()
     var cpu = CPUSnapshot()
     var battery: BatterySnapshot? = Battery.read()
     var groups: [ProcessGroup] = []
-    /// Últimas leituras (uma a cada 3 s, ~3 min) para os gráficos pequenos.
+    /// The last readings, one every 3 seconds for about 3 minutes, for the small charts.
     var cpuHistory: [Double] = []
     var memoryHistory: [Double] = []
     var processSort: ProcessSort = .memory {
@@ -41,14 +43,20 @@ final class AppModel {
     }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
 
-    private var timer: Timer?
-    private let cpuSampler = CPUSampler()
-    private var alerted = false
+    // Auto-quit. The agent owns the truth, these mirror it so the panel redraws.
+    @ObservationIgnored let autoQuit = AutoQuitAgent()
+    var quitSettings = AutoQuitSettings()
+    var quitApps: [TrackedApp] = []
+    var accessibilityGranted = false
+
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private let cpuSampler = CPUSampler()
+    @ObservationIgnored private var alerted = false
     private static let historyLength = 60
 
     static let lowDisk: Int64 = 10_000_000_000
 
-    init() {
+    private init() {
         let defaults = UserDefaults.standard
         if let saved = defaults.array(forKey: "enabledTargets") as? [String] {
             enabled = Set(saved)
@@ -58,7 +66,7 @@ final class AppModel {
         showPercent = defaults.bool(forKey: "showPercent")
         showCPU = defaults.bool(forKey: "showCPU")
         notifyAlerts = defaults.bool(forKey: "notifyAlerts")
-        _ = cpuSampler.sample() // primeira leitura só serve de base para a variação
+        _ = cpuSampler.sample() // the first reading is only the baseline
 
         let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
@@ -66,6 +74,19 @@ final class AppModel {
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
         tick()
+
+        autoQuit.onChange = { [weak self] in self?.mirrorAutoQuit() }
+        autoQuit.onQuit = { [weak self] name, reason in
+            guard let self else { return }
+            switch reason {
+            case .idle:
+                self.lastResult = "Asked \(name) to quit after \(AutoQuit.formatStep(self.quitSettings.idleMinutes)) unused."
+            case .lastWindow:
+                self.lastResult = "Asked \(name) to quit after its last window closed."
+            }
+        }
+        autoQuit.start()
+        mirrorAutoQuit()
     }
 
     // MARK: Status
@@ -83,12 +104,12 @@ final class AppModel {
         }
     }
 
-    /// Texto ao lado do ícone na barra: "45%" (RAM), "CPU 12%" ou os dois.
+    /// The text next to the menu bar icon: "45%" for memory, "CPU 12%", or both.
     var menuText: String? {
-        let ram = "\(Int(memory.usedFraction * 100))%"
-        let cpuText = "\(Int(cpu.used * 100))%"
+        let ram = formatPercent(memory.usedFraction)
+        let cpuText = formatPercent(cpu.used)
         switch (showPercent, showCPU) {
-        case (true, true): return "RAM \(ram) · CPU \(cpuText)"
+        case (true, true): return "RAM \(ram)  CPU \(cpuText)"
         case (true, false): return ram
         case (false, true): return "CPU \(cpuText)"
         default: return nil
@@ -120,20 +141,24 @@ final class AppModel {
         return next
     }
 
-    /// Avisa uma vez quando passa a precisar de atenção; só de novo depois que voltar ao normal.
+    /// Notifies once when things turn critical, and again only after they went back to normal.
     private func checkAlerts() {
         guard notifyAlerts else { alerted = needsAttention; return }
         if needsAttention && !alerted {
             if memory.pressure == .critical {
-                Alerts.send(title: "Memória crítica", body: "A pressão de memória está crítica. Abra o Faxina para ver quem está usando.")
+                Alerts.send(
+                    title: "Memory pressure is critical",
+                    body: "Open Swab to see what is using the memory.")
             } else {
-                Alerts.send(title: "Pouco espaço em disco", body: "Só restam \(formatBytes(disk.free)). Abra o Faxina para limpar.")
+                Alerts.send(
+                    title: "The disk is almost full",
+                    body: "\(formatBytes(disk.free)) left. Open Swab to clean up.")
             }
         }
         alerted = needsAttention
     }
 
-    // MARK: Actions
+    // MARK: Cleaning
 
     func setEnabled(_ id: String, _ on: Bool) {
         if on { enabled.insert(id) } else { enabled.remove(id) }
@@ -151,21 +176,18 @@ final class AppModel {
         }
     }
 
-    func quickClean() {
+    func cleanUp() {
         guard busy == nil else { return }
         let selected = Catalog.targets.filter { enabled.contains($0.id) }
-        guard !selected.isEmpty else {
-            lastResult = "Nada marcado para limpar."
-            return
-        }
+        guard !selected.isEmpty else { return }
         let diskBefore = SystemStats.disk().free
-        busy = "Limpando…"
+        busy = "Deleting…"
         lastResult = nil
 
         Task.detached(priority: .userInitiated) {
             var removed: Int64 = 0
             for target in selected {
-                await MainActor.run { self.busy = "Limpando \(target.title.lowercased())…" }
+                await MainActor.run { self.busy = "Deleting \(target.title)…" }
                 removed += Cleaner.clean(target)
             }
             let diskAfter = SystemStats.disk().free
@@ -173,8 +195,11 @@ final class AppModel {
             await MainActor.run {
                 self.busy = nil
                 self.disk = SystemStats.disk()
-                let gained = max(0, diskAfter - diskBefore)
-                self.lastResult = "Apagados \(formatBytes(totalRemoved)) · disco ganhou \(formatBytes(gained))"
+                var text = "Deleted \(formatBytes(totalRemoved))."
+                if diskAfter != diskBefore {
+                    text += " Free disk space went from \(formatBytes(diskBefore)) to \(formatBytes(diskAfter))."
+                }
+                self.lastResult = text
                 self.scan()
             }
         }
@@ -183,21 +208,24 @@ final class AppModel {
     func freeMemory() {
         guard busy == nil else { return }
         let cachedBefore = memory.cached
-        busy = "Liberando memória…"
+        busy = "Flushing the file cache…"
         lastResult = nil
 
         Task.detached(priority: .userInitiated) {
-            let ok = MemoryTools.purge()
+            let outcome = MemoryTools.purge()
             try? await Task.sleep(for: .seconds(1))
             let after = SystemStats.memory()
             await MainActor.run {
                 self.busy = nil
                 self.memory = after
-                if ok {
+                switch outcome {
+                case .done:
                     let freed = cachedBefore > after.cached ? cachedBefore - after.cached : 0
-                    self.lastResult = "Cache de arquivos tirado da RAM: \(formatBytes(freed))"
-                } else {
-                    self.lastResult = "Liberação cancelada."
+                    self.lastResult = "Flushed \(formatBytes(freed)) of file cache from memory."
+                case .cancelled:
+                    self.lastResult = "Cancelled. Nothing was changed."
+                case .failed:
+                    self.lastResult = "The purge did not run. It needs an admin password."
                 }
             }
         }
@@ -205,7 +233,7 @@ final class AppModel {
 
     func terminate(_ group: ProcessGroup) {
         ProcessMonitor.terminate(group)
-        lastResult = "Pedi para \(group.name) fechar."
+        lastResult = "Asked \(group.name) to quit."
         Task {
             try? await Task.sleep(for: .seconds(2))
             tick()
@@ -216,8 +244,44 @@ final class AppModel {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            lastResult = "Não consegui ajustar o login: \(error.localizedDescription)"
+            lastResult = "Could not change the login item. \(error.localizedDescription)"
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    // MARK: Auto-quit
+
+    private func mirrorAutoQuit() {
+        if quitSettings != autoQuit.settings { quitSettings = autoQuit.settings }
+        if quitApps != autoQuit.apps { quitApps = autoQuit.apps }
+        if accessibilityGranted != autoQuit.accessibilityGranted { accessibilityGranted = autoQuit.accessibilityGranted }
+    }
+
+    func setIdleQuit(_ on: Bool) {
+        autoQuit.update { $0.idleQuit = on }
+    }
+
+    func setIdleMinutes(_ minutes: Int) {
+        autoQuit.update { $0.idleMinutes = minutes }
+    }
+
+    /// Turning this on is the moment to ask for Accessibility access, which counting windows needs.
+    func setLastWindowQuit(_ on: Bool) {
+        autoQuit.update { $0.lastWindowQuit = on }
+        if on && !autoQuit.accessibilityGranted { autoQuit.requestAccessibility() }
+    }
+
+    func setExcluded(_ excluded: Bool, _ app: TrackedApp, lastWindow: Bool) {
+        autoQuit.update { $0.setExcluded(excluded, app.bundleID, lastWindow: lastWindow) }
+    }
+
+    func restartTimer(_ app: TrackedApp) {
+        autoQuit.restartTimer(for: app.bundleID)
+    }
+
+    func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
     }
 }
