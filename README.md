@@ -142,7 +142,7 @@ Where there is no terminal to ask in, `swab clean` stops with status 2 before it
 ## Menu bar app
 
 <div align="center">
-  <img src="docs/panel.png" alt="The Swab panel, with CPU, memory and disk rings, a CPU chart, the Clean up and Free memory buttons and a list of processes" width="360">
+  <img src="docs/panel.png" alt="The Swab panel, with CPU, memory and disk rings, a CPU chart, the Clean up and Free memory buttons and a list of processes" width="350">
 </div>
 
 Swab.app sits in the menu bar and shows the same numbers as `swab status`, with a chart of the last few minutes of CPU and memory. From the panel you can clean up, free memory, quit a process from the list, and set up auto-quit. The auto-quit section shows the time each app has left.
