@@ -86,6 +86,67 @@ final class AutoQuitTests: XCTestCase {
         XCTAssertEqual(Array(settings.timerResets.keys), ["recent"])
     }
 
+    func testKeepOpenCoversTheRulesThatAreOn() {
+        var settings = settings()
+        XCTAssertFalse(settings.keepsOpen("com.example.editor"))
+        settings.setKeptOpen(true, "com.example.Editor")
+        XCTAssertTrue(settings.keepsOpen("com.example.editor"))
+        XCTAssertTrue(settings.excludesFromIdleQuit("com.example.editor"))
+        XCTAssertTrue(settings.excludesFromLastWindowQuit("com.example.editor"))
+        XCTAssertEqual(AutoQuit.outlook(of: app(idleFor: 100_000), settings: settings, now: now), .keptOpen)
+
+        settings.setKeptOpen(false, "com.example.editor")
+        XCTAssertFalse(settings.keepsOpen("com.example.editor"))
+        XCTAssertEqual(settings.idleExclusions, [])
+        XCTAssertEqual(settings.lastWindowExclusions, AutoQuit.mediaPlayers)
+    }
+
+    func testAnAppOnOneListIsKeptOpenOnlyWhileTheOtherRuleIsOff() {
+        var settings = settings()
+        // Music starts out on the last-window list only.
+        XCTAssertFalse(settings.keepsOpen("com.apple.Music"))
+        settings.idleQuit = false
+        settings.lastWindowQuit = true
+        XCTAssertTrue(settings.keepsOpen("com.apple.Music"))
+        settings.idleQuit = true
+        XCTAssertFalse(settings.keepsOpen("com.apple.Music"))
+    }
+
+    func testOutlook() {
+        let idle = app(idleFor: 600)
+        var settings = settings(on: false)
+        XCTAssertEqual(AutoQuit.outlook(of: idle, settings: settings, now: now), .off)
+
+        settings.idleQuit = true
+        XCTAssertEqual(AutoQuit.outlook(of: idle, settings: settings, now: now), .counting(secondsLeft: 3000))
+        XCTAssertEqual(AutoQuit.outlook(of: app(idleFor: 0, active: true), settings: settings, now: now), .inUse)
+        XCTAssertEqual(AutoQuit.outlook(of: app("com.apple.finder", idleFor: 600), settings: settings, now: now), .keptOpen)
+
+        settings.idleQuit = false
+        settings.lastWindowQuit = true
+        XCTAssertEqual(AutoQuit.outlook(of: idle, settings: settings, now: now), .lastWindowOnly)
+
+        settings.idleQuit = true
+        settings.setExcluded(true, idle.bundleID, lastWindow: false)
+        XCTAssertEqual(AutoQuit.outlook(of: idle, settings: settings, now: now), .lastWindowOnly)
+    }
+
+    func testNextIsTheAppWithTheLeastTimeLeft() {
+        let apps = [
+            app("com.example.fresh", idleFor: 60), app("com.example.stale", idleFor: 3000),
+            app("com.example.front", idleFor: 0, active: true),
+        ]
+        let next = AutoQuit.next(apps, settings: settings(), now: now)
+        XCTAssertEqual(next?.app.bundleID, "com.example.stale")
+        XCTAssertEqual(next?.secondsLeft, 600)
+
+        var kept = settings()
+        kept.setKeptOpen(true, "com.example.stale")
+        XCTAssertEqual(AutoQuit.next(apps, settings: kept, now: now)?.app.bundleID, "com.example.fresh")
+        XCTAssertNil(AutoQuit.next(apps, settings: settings(on: false), now: now))
+        XCTAssertNil(AutoQuit.next([], settings: settings(), now: now))
+    }
+
     func testStepsParse() {
         XCTAssertEqual(AutoQuit.parseStep("15m"), 15)
         XCTAssertEqual(AutoQuit.parseStep("8h"), 480)
