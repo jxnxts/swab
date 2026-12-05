@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: Build and test on macOS
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Test
+        run: swift test
+      - name: Build the app and the command
+        run: ./scripts/build-app.sh
+      - name: Check the app bundle
+        run: |
+          plutil -lint build/Swab.app/Contents/Info.plist
+          codesign --verify build/Swab.app
+      - name: Run the command
+        run: |
+          swab=.build/release/swab
+          $swab --version
+          $swab status
+          $swab status --json | python3 -m json.tool > /dev/null
+          $swab top --limit 5
+          $swab clean --dry-run
+          $swab clean --dry-run --json | python3 -m json.tool > /dev/null
+          $swab purge --dry-run
+          $swab autoquit
+          # Deleting without a way to confirm has to be refused.
+          if $swab clean < /dev/null; then echo "clean ran without confirmation"; exit 1; fi
+
+  linux:
+    name: Test the portable code on Linux
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test

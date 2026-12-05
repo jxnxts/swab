@@ -3,26 +3,26 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.jonatassoares.faxina</string>
+    <string>io.github.jxnxts.swab</string>
     <key>CFBundleName</key>
-    <string>Faxina</string>
+    <string>Swab</string>
     <key>CFBundleDisplayName</key>
-    <string>Faxina</string>
+    <string>Swab</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleExecutable</key>
-    <string>Faxina</string>
+    <string>Swab</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.1</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>O Faxina usa o Finder para esvaziar a Lixeira e pede sua senha para liberar a memória.</string>
+    <string>Swab asks Finder to empty the Trash, and asks for your password to flush the file cache from memory.</string>
 </dict>
 </plist>

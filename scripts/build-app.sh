@@ -1,48 +1,54 @@
 #!/bin/bash
-# Builds Faxina.app and the faxina CLI.
-#   ./scripts/build-app.sh              # gera build/Faxina.app e o binário do CLI
-#   ./scripts/build-app.sh --install    # instala o app em /Applications e o CLI no PATH
-#   ./scripts/build-app.sh --install-cli
+# Builds Swab.app and the swab command.
+#   ./scripts/build-app.sh               builds build/Swab.app and .build/release/swab
+#   ./scripts/build-app.sh --install     also copies the app to /Applications and the command to your PATH
+#   ./scripts/build-app.sh --install-cli also copies only the command to your PATH
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release --product Faxina
-swift build -c release --product faxina-cli
+swift build -c release --product swab
+swift build -c release --product SwabApp
 
-APP=build/Faxina.app
+APP=build/Swab.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/Faxina "$APP/Contents/MacOS/Faxina"
+cp .build/release/SwabApp "$APP/Contents/MacOS/Swab"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
-echo "Gerado: $APP"
-echo "CLI:    .build/release/faxina-cli"
+echo "Built $APP"
+echo "Built .build/release/swab"
 
 install_cli() {
-    local src=".build/release/faxina-cli"
     local dest
     if [[ -d /opt/homebrew/bin && -w /opt/homebrew/bin ]]; then
-        dest="/opt/homebrew/bin/faxina"
+        dest=/opt/homebrew/bin/swab
+    elif [[ -d /usr/local/bin && -w /usr/local/bin ]]; then
+        dest=/usr/local/bin/swab
     else
         mkdir -p "$HOME/.local/bin"
-        dest="$HOME/.local/bin/faxina"
+        dest="$HOME/.local/bin/swab"
     fi
-    cp "$src" "$dest"
-    chmod +x "$dest"
-    echo "CLI instalado em $dest"
+    install -m 755 .build/release/swab "$dest"
+    echo "Installed $dest"
 }
 
 case "${1:-}" in
     --install)
-        pkill -x Faxina || true
-        rm -rf /Applications/Faxina.app
+        pkill -x Swab || true
+        rm -rf /Applications/Swab.app
         cp -R "$APP" /Applications/
-        open /Applications/Faxina.app
-        echo "Instalado em /Applications/Faxina.app"
+        open /Applications/Swab.app
+        echo "Installed /Applications/Swab.app"
         install_cli
         ;;
     --install-cli)
         install_cli
+        ;;
+    "")
+        ;;
+    *)
+        echo "Unknown option $1. Use --install or --install-cli." >&2
+        exit 2
         ;;
 esac

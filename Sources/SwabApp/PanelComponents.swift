@@ -1,49 +1,59 @@
 import AppKit
-import FaxinaCore
+import SwabCore
 import SwiftUI
 
+// The visual pieces of the panel. Presentation only: none of them reads or changes the system.
 
-// Peças visuais do painel. Só apresentação: nenhuma lê ou altera o sistema.
-
-func formatPercent(_ fraction: Double) -> String {
-    "\(Int((min(max(fraction, 0), 1) * 100).rounded()))%"
-}
-
-/// Métrica em destaque no cartão de detalhe (lembrada entre aberturas).
+/// The metric shown in the detail card, remembered between openings.
 enum Metric: String {
     case cpu, memory, disk, battery
 }
 
-/// Fundo que acende de leve quando o ponteiro passa por cima.
+/// The section of the panel that is open. One at a time, so the panel always fits the screen.
+enum PanelSection: String {
+    case none, processes, targets, autoQuit
+}
+
+/// Spacing and radius steps used across the panel.
+enum Space {
+    static let xs: CGFloat = 4
+    static let s: CGFloat = 6
+    static let m: CGFloat = 8
+    static let l: CGFloat = 12
+    static let xl: CGFloat = 16
+    static let radius: CGFloat = 10
+    static let rowRadius: CGFloat = 6
+}
+
+/// A background that lights up a little under the pointer.
 struct HoverHighlight: ViewModifier {
-    var cornerRadius: CGFloat = 6
     @State private var hovering = false
 
     func body(content: Content) -> some View {
         content
-            .background(.quaternary.opacity(hovering ? 0.6 : 0), in: RoundedRectangle(cornerRadius: cornerRadius))
+            .background(.quaternary.opacity(hovering ? 0.6 : 0), in: RoundedRectangle(cornerRadius: Space.rowRadius))
             .onHover { hovering = $0 }
     }
 }
 
 extension View {
-    func hoverHighlight(cornerRadius: CGFloat = 6) -> some View {
-        modifier(HoverHighlight(cornerRadius: cornerRadius))
+    func hoverHighlight() -> some View {
+        modifier(HoverHighlight())
     }
 
-    /// Caixa agrupada no estilo dos Ajustes do Sistema.
+    /// A grouped box in the style of System Settings.
     func groupedBox() -> some View {
-        background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
+        background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: Space.radius))
     }
 }
 
-// MARK: Medidores
+// MARK: Gauges
 
-/// Anel de progresso (0 a 1) com o valor no centro.
+/// A progress ring from 0 to 1.
 struct RingGauge: View {
     let fraction: Double
     let tint: Color
-    var lineWidth: CGFloat = 4.5
+    var lineWidth: CGFloat = 4
 
     var body: some View {
         ZStack {
@@ -58,7 +68,7 @@ struct RingGauge: View {
     }
 }
 
-/// Mini-indicador do cabeçalho: anel + nome. Clicar mostra o detalhe no cartão abaixo.
+/// One of the gauges at the top: a ring with its value, and the name below. Clicking shows its detail.
 struct MetricTile: View {
     let title: String
     let value: String
@@ -70,7 +80,7 @@ struct MetricTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 5) {
+            VStack(spacing: Space.xs) {
                 RingGauge(fraction: fraction, tint: tint)
                     .frame(width: 44, height: 44)
                     .overlay {
@@ -79,7 +89,7 @@ struct MetricTile: View {
                             .monospacedDigit()
                             .minimumScaleFactor(0.8)
                             .lineLimit(1)
-                            .padding(.horizontal, 7)
+                            .padding(.horizontal, Space.s)
                     }
                 Text(title)
                     .font(.caption)
@@ -87,43 +97,22 @@ struct MetricTile: View {
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.vertical, Space.m)
             .background(.quaternary.opacity(selected ? 0.75 : hovering ? 0.4 : 0),
-                        in: RoundedRectangle(cornerRadius: 10))
-            .contentShape(RoundedRectangle(cornerRadius: 10))
+                        in: RoundedRectangle(cornerRadius: Space.radius))
+            .contentShape(RoundedRectangle(cornerRadius: Space.radius))
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("Ver detalhes de \(title)")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(value)
-        .accessibilityHint("Mostra os detalhes")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-/// Barra fina de capacidade (disco, bateria).
-struct CapacityBar: View {
-    let fraction: Double
-    let tint: Color
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(.quaternary)
-                Capsule().fill(tint)
-                    .frame(width: max(6, geo.size.width * CGFloat(min(max(fraction, 0), 1))))
-            }
-        }
-        .frame(height: 6)
-        .animation(.easeOut(duration: 0.35), value: fraction)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Gráfico de área pequeno com as últimas leituras (valores de 0 a 1).
-/// As leituras entram pela direita; `capacity` é quantas cabem na largura.
+/// A small area chart of the last readings, values from 0 to 1.
+/// Readings come in from the right. `capacity` is how many fit across.
 struct Sparkline: View {
     let values: [Double]
     let tint: Color
@@ -142,18 +131,18 @@ struct Sparkline: View {
                         path.addLine(to: CGPoint(x: first.x, y: geo.size.height))
                         path.closeSubpath()
                     }
-                    .fill(LinearGradient(colors: [tint.opacity(0.3), tint.opacity(0.03)],
-                                         startPoint: .top, endPoint: .bottom))
+                    .fill(tint.opacity(0.12))
                     line.stroke(tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 }
             }
         }
+        .accessibilityHidden(true)
     }
 
     private static func points(_ values: [Double], capacity: Int, in size: CGSize) -> [CGPoint] {
         let shown = Array(values.suffix(max(capacity, 2)))
         let step = size.width / CGFloat(max(capacity - 1, 1))
-        let top: CGFloat = 1.5 // folga para o traço não ser cortado
+        let top: CGFloat = 1.5 // room so the stroke is not clipped
         let usable = max(size.height - top - 1, 1)
         return shown.enumerated().map { index, value in
             CGPoint(x: size.width - CGFloat(shown.count - 1 - index) * step,
@@ -161,7 +150,7 @@ struct Sparkline: View {
         }
     }
 
-    /// Liga os pontos com curvas suaves (passando pelos pontos médios).
+    /// Joins the points with smooth curves through their midpoints.
     private static func smoothLine(_ points: [CGPoint]) -> Path {
         var path = Path()
         guard let first = points.first, let last = points.last else { return path }
@@ -176,76 +165,74 @@ struct Sparkline: View {
     }
 }
 
-/// Cartão único de detalhe da métrica escolhida (no lugar dos quatro cartões altos).
+/// The detail of the chosen metric: what the ring does not already say.
 struct MetricDetail<Graphic: View>: View {
     let title: String
-    let symbol: String
     let primary: String
-    let secondary: String
+    var secondary: String?
     @ViewBuilder var graphic: Graphic
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s) {
             HStack(alignment: .firstTextBaseline) {
-                Label(title, systemImage: symbol)
-                    .font(.subheadline.weight(.medium))
-                Spacer(minLength: 8)
+                Text(title).font(.subheadline.weight(.medium))
+                Spacer(minLength: Space.m)
                 Text(primary)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline)
                     .monospacedDigit()
                     .lineLimit(1)
             }
             graphic
-                .frame(height: 30)
-            Text(secondary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+            if let secondary {
+                Text(secondary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
         }
-        .padding(10)
+        .padding(Space.l)
         .groupedBox()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue("\(primary). \(secondary)")
+        .accessibilityValue([primary, secondary].compactMap { $0 }.joined(separator: ". "))
     }
 }
 
-// MARK: Seções
+// MARK: Sections
 
-/// Cabeçalho clicável que recolhe ou mostra a seção.
+/// A header that opens or closes its section when clicked.
 struct SectionHeader<Trailing: View>: View {
     let title: String
-    @Binding var expanded: Bool
+    let expanded: Bool
+    let toggle: () -> Void
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 6) {
-            Button { expanded.toggle() } label: {
-                HStack(spacing: 6) {
+        HStack(spacing: Space.s) {
+            Button(action: toggle) {
+                HStack(spacing: Space.s) {
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.bold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(expanded ? 90 : 0))
                         .frame(width: 12)
                     Text(title).font(.subheadline.weight(.semibold))
-                    Spacer(minLength: 4)
+                    Spacer(minLength: Space.xs)
                 }
                 .frame(minHeight: 24)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(expanded ? "Recolher \(title)" : "Mostrar \(title)")
             .accessibilityLabel(title)
-            .accessibilityValue(expanded ? "aberta" : "recolhida")
-            .accessibilityHint(expanded ? "Recolhe a seção" : "Mostra a seção")
+            .accessibilityValue(expanded ? "open" : "closed")
             trailing
         }
     }
 }
 
-// MARK: Linhas
+// MARK: Rows
 
 struct TargetRow: View {
     let target: CleanTarget
@@ -255,45 +242,61 @@ struct TargetRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: Space.m) {
             Toggle("", isOn: $isOn).toggleStyle(.checkbox).labelsHidden()
-            Image(systemName: target.symbol)
-                .frame(width: 18)
-                .foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(target.title).lineLimit(1)
-                Text(target.detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                if !target.detail.isEmpty {
+                    Text(target.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
-            Spacer(minLength: 6)
+            Spacer(minLength: Space.s)
             if !measured && scanning {
                 ProgressView().controlSize(.mini)
-            } else {
+            } else if measured {
                 Text(sizeText)
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(isOn ? HierarchicalShapeStyle.primary : .secondary)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.xs)
+        .frame(minHeight: 28)
         .contentShape(Rectangle())
         .onTapGesture { isOn.toggle() }
         .hoverHighlight()
         .help(target.detail)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(target.title), \(target.detail)")
-        .accessibilityValue("\(isOn ? "marcado" : "desmarcado"), \(measured ? sizeText : "medindo")")
+        .accessibilityLabel(target.detail.isEmpty ? target.title : "\(target.title), \(target.detail)")
+        .accessibilityValue("\(isOn ? "selected" : "not selected"), \(measured ? sizeText : "measuring")")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { isOn.toggle() }
     }
 
     private var sizeText: String {
-        guard measured else { return "—" }
         guard let size else { return target.unmeasured }
         return formatBytes(size)
+    }
+}
+
+/// The app's own icon, or an empty slot of the same size so names stay lined up.
+struct AppIcon: View {
+    let path: String?
+
+    var body: some View {
+        Group {
+            if let path {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable()
+            } else {
+                Color.clear
+            }
+        }
+        .frame(width: 18, height: 18)
+        .accessibilityHidden(true)
     }
 }
 
@@ -305,24 +308,18 @@ struct ProcessRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 8) {
-            icon.frame(width: 18, height: 18)
+        HStack(spacing: Space.m) {
+            AppIcon(path: group.appPath)
             Text(group.name).lineLimit(1).truncationMode(.middle)
-            if group.pids.count > 1 {
-                Text("×\(group.pids.count)")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-            Spacer(minLength: 6)
+            Spacer(minLength: Space.s)
             if confirming {
-                Button("Cancelar") { confirming = false }
+                Button("Cancel") { confirming = false }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                Button("Fechar app") { confirming = false; onQuit() }
+                Button("Quit") { confirming = false; onQuit() }
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
                     .controlSize(.small)
-                    .help("Pede para \(group.name) fechar")
             } else {
                 Text(valueText)
                     .font(.caption)
@@ -335,17 +332,17 @@ struct ProcessRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Fechar \(group.name)")
-                .accessibilityLabel("Fechar \(group.name)")
+                .help("Quit \(group.name)")
+                .accessibilityLabel("Quit \(group.name)")
             }
         }
-        .padding(.leading, 8)
-        .padding(.trailing, 4)
+        .padding(.leading, Space.m)
+        .padding(.trailing, Space.xs)
         .frame(height: 28)
-        .background(.quaternary.opacity(hovering ? 0.6 : 0), in: RoundedRectangle(cornerRadius: 6))
+        .background(.quaternary.opacity(hovering ? 0.6 : 0), in: RoundedRectangle(cornerRadius: Space.rowRadius))
         .onHover { hovering = $0 }
         .help(summary)
-        // A confirmação some sozinha depois de 4 s.
+        // The question goes away by itself after 4 seconds.
         .task(id: confirming) {
             guard confirming else { return }
             do { try await Task.sleep(for: .seconds(4)) } catch { return }
@@ -361,17 +358,67 @@ struct ProcessRow: View {
     }
 
     private var summary: String {
-        let count = group.pids.count > 1 ? " · \(group.pids.count) processos" : ""
-        return "\(formatBytes(group.bytes)) de memória · \(Int(group.cpu.rounded()))% de CPU\(count)"
+        var text = "\(formatBytes(group.bytes)) of memory, \(Int(group.cpu.rounded()))% CPU"
+        if group.pids.count > 1 { text += ", \(group.pids.count) processes" }
+        return text
+    }
+}
+
+/// One running app in the auto-quit list: the time it has left, and a menu to exclude it or restart its timer.
+struct QuitRow: View {
+    let app: TrackedApp
+    let settings: AutoQuitSettings
+    let now: Date
+    let onExclude: (_ excluded: Bool, _ lastWindow: Bool) -> Void
+    let onRestart: () -> Void
+
+    var body: some View {
+        let standing = AutoQuit.standing(of: app, settings: settings, now: now)
+        HStack(spacing: Space.m) {
+            AppIcon(path: NSRunningApplication(processIdentifier: app.pid)?.bundleURL?.path)
+            Text(app.name).lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: Space.s)
+            Text(Self.text(for: standing))
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+            Menu {
+                if case .counting = standing {
+                    Button("Restart timer", action: onRestart)
+                    Divider()
+                }
+                Toggle("Never quit when idle", isOn: Binding(
+                    get: { settings.excludesFromIdleQuit(app.bundleID) },
+                    set: { onExclude($0, false) }))
+                Toggle("Stay open without windows", isOn: Binding(
+                    get: { settings.excludesFromLastWindowQuit(app.bundleID) },
+                    set: { onExclude($0, true) }))
+            } label: {
+                Image(systemName: "ellipsis")
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .foregroundStyle(.secondary)
+            .accessibilityLabel("Options for \(app.name)")
+        }
+        .padding(.leading, Space.m)
+        .padding(.trailing, Space.xs)
+        .frame(height: 28)
+        .hoverHighlight()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(app.name)
+        .accessibilityValue(Self.text(for: standing))
     }
 
-    @ViewBuilder
-    private var icon: some View {
-        if let path = group.appPath {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable()
-        } else {
-            Image(systemName: group.id == "vm" ? "cube.transparent" : "terminal")
-                .foregroundStyle(.secondary)
+    static func text(for standing: AutoQuit.Standing) -> String {
+        switch standing {
+        case .off: ""
+        case .excluded: "Never"
+        case .inUse: "In use"
+        case .counting(let seconds): AutoQuit.formatTimeLeft(seconds)
         }
     }
 }

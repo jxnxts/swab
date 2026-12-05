@@ -1,22 +1,10 @@
+#if canImport(AppKit)
 import AppKit
 import Darwin
 
-/// Processes of the current user, grouped by owning .app bundle (helpers included)
-/// or by executable name when they don't live inside an app.
-public struct ProcessGroup: Identifiable {
-    public let id: String
-    public let name: String
-    public let appPath: String?
-    public var pids: [pid_t]
-    public var bytes: UInt64
-    /// Uso de CPU em % de um núcleo (200 = dois núcleos cheios), como no Monitor de Atividade.
-    public var cpu: Double = 0
-}
-
-public enum ProcessSort { case memory, cpu }
-
 public enum ProcessMonitor {
-    /// Tempo de CPU por processo na leitura anterior, para calcular a variação (ideia do módulo de processos do Stats).
+    /// CPU time per process at the previous reading, used to work out the change since then
+    /// (the idea comes from the process module in exelban/stats).
     private static let lock = NSLock()
     nonisolated(unsafe) private static var lastCPU: [pid_t: UInt64] = [:]
     nonisolated(unsafe) private static var lastDate = Date()
@@ -91,7 +79,7 @@ public enum ProcessMonitor {
             return (appPath, name, appPath)
         }
         if path.contains("Virtualization.VirtualMachine") {
-            return ("vm", "Máquina virtual (Docker/VM)", nil)
+            return ("vm", "Virtual machine (Docker or VM)", nil)
         }
         var comm = short.pbsi_comm
         let shortName = withUnsafeBytes(of: &comm) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
@@ -109,3 +97,4 @@ public enum ProcessMonitor {
         }
     }
 }
+#endif

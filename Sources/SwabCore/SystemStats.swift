@@ -1,39 +1,6 @@
+#if canImport(Darwin)
 import Foundation
 import Darwin
-
-public enum MemoryPressure {
-    case normal, warning, critical
-
-    public var label: String {
-        switch self {
-        case .normal: "normal"
-        case .warning: "alta"
-        case .critical: "crítica"
-        }
-    }
-}
-
-public struct MemorySnapshot {
-    public var total: UInt64 = ProcessInfo.processInfo.physicalMemory
-    public var app: UInt64 = 0
-    public var wired: UInt64 = 0
-    public var compressed: UInt64 = 0
-    public var cached: UInt64 = 0
-    public var swapUsed: UInt64 = 0
-    public var swapTotal: UInt64 = 0
-    public var pressure: MemoryPressure = .normal
-
-    /// Same definition as Activity Monitor's "Memory Used".
-    public var used: UInt64 { app + wired + compressed }
-    public var usedFraction: Double { total == 0 ? 0 : min(1, Double(used) / Double(total)) }
-}
-
-public struct DiskSnapshot {
-    public var free: Int64 = 0
-    public var total: Int64 = 0
-
-    public var usedFraction: Double { total == 0 ? 0 : 1 - Double(free) / Double(total) }
-}
 
 public enum SystemStats {
     private static let host = mach_host_self()
@@ -80,11 +47,4 @@ public enum SystemStats {
                             total: Int64(values?.volumeTotalCapacity ?? 0))
     }
 }
-
-public func formatBytes(_ bytes: Int64) -> String {
-    ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
-}
-
-public func formatBytes(_ bytes: UInt64) -> String {
-    formatBytes(Int64(clamping: bytes))
-}
+#endif
