@@ -144,7 +144,7 @@ Where there is no terminal to ask in, `swab clean` stops with status 2 before it
 ## Menu bar app
 
 <div align="center">
-  <img src="docs/panel.png" alt="The Swab panel in English: rings for CPU, memory, disk and battery, the Clean up and Free memory buttons, and the Quit unused apps section with its two switches and a Keep open switch for each open app" width="350">
+  <img src="docs/panel.png" alt="The Swab panel in English: rings for CPU, memory and disk, the Clean up and Free memory buttons, and the Quit unused apps section with its two switches and a Keep open switch for each open app" width="350">
   &nbsp;
   <img src="docs/panel-pt.png" alt="The same panel in Brazilian Portuguese" width="350">
 </div>

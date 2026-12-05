@@ -26,7 +26,8 @@ for app in TextEdit Calculator Notes Safari; do open -g -a "$app"; done
 sleep 6
 # Preview last and in front, so one app near the top of the list counts as in use.
 open -a Preview
-sleep 4
+# Until the apps have finished opening, so the CPU ring shows a Mac at rest.
+sleep 20
 
 cat > "$STORE/auto-quit.json" <<JSON
 {"idleQuit": true, "idleMinutes": 60, "lastWindowQuit": true,
@@ -75,13 +76,13 @@ if [[ "$BASIC" == "--basic" ]]; then
 else
     for language in en pt; do
         if [[ $language == en ]]; then follow=("${english[@]}"); else follow=("${portuguese[@]}"); fi
-        shot "quit-$language" --dark "${follow[@]}" -openSection autoQuit
-        shot "quit-$language-light" --light "${follow[@]}" -openSection autoQuit
-        shot "clean-$language" --dark "${follow[@]}" -openSection targets
-        shot "processes-$language" --dark "${follow[@]}" -openSection processes
-        shot "closed-$language" --dark "${follow[@]}" -openSection none
-        shot "confirm-$language" --dark "${follow[@]}" --confirm-clean
         shot "settings-$language" --dark "${follow[@]}" --settings
+        shot "confirm-$language" --dark "${follow[@]}" --confirm-clean
+        shot "closed-$language" --dark "${follow[@]}" -openSection none
+        shot "processes-$language" --dark "${follow[@]}" -openSection processes
+        shot "clean-$language" --dark "${follow[@]}" -openSection targets
+        shot "quit-$language-light" --light "${follow[@]}" -openSection autoQuit
+        shot "quit-$language" --dark "${follow[@]}" -openSection autoQuit
     done
     # English Mac, Portuguese picked in Settings.
     shot settings-pt-picked --dark "${english[@]}" -language pt-BR --settings

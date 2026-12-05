@@ -323,6 +323,7 @@ struct TargetRow: View {
                         .lineLimit(1)
                 }
             }
+            .layoutPriority(1)
             Spacer(minLength: Space.s)
             if !measured && scanning {
                 ProgressView().controlSize(.mini)
@@ -388,7 +389,7 @@ struct ProcessRow: View {
     var body: some View {
         HStack(spacing: Space.m) {
             AppIcon(path: group.appPath)
-            Text(group.name).lineLimit(1).truncationMode(.middle)
+            Text(group.name).lineLimit(1).truncationMode(.middle).layoutPriority(1)
             Spacer(minLength: Space.s)
             if confirming {
                 Button(L("Cancel")) { confirming = false }
@@ -469,6 +470,7 @@ struct QuitRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
+            .layoutPriority(1)
             Spacer(minLength: Space.s)
             Toggle(L("Keep open"), isOn: keepOpen)
                 .toggleStyle(.switch)
