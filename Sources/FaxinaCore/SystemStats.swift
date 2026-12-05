@@ -1,10 +1,10 @@
 import Foundation
 import Darwin
 
-enum MemoryPressure {
+public enum MemoryPressure {
     case normal, warning, critical
 
-    var label: String {
+    public var label: String {
         switch self {
         case .normal: "normal"
         case .warning: "alta"
@@ -13,32 +13,32 @@ enum MemoryPressure {
     }
 }
 
-struct MemorySnapshot {
-    var total: UInt64 = ProcessInfo.processInfo.physicalMemory
-    var app: UInt64 = 0
-    var wired: UInt64 = 0
-    var compressed: UInt64 = 0
-    var cached: UInt64 = 0
-    var swapUsed: UInt64 = 0
-    var swapTotal: UInt64 = 0
-    var pressure: MemoryPressure = .normal
+public struct MemorySnapshot {
+    public var total: UInt64 = ProcessInfo.processInfo.physicalMemory
+    public var app: UInt64 = 0
+    public var wired: UInt64 = 0
+    public var compressed: UInt64 = 0
+    public var cached: UInt64 = 0
+    public var swapUsed: UInt64 = 0
+    public var swapTotal: UInt64 = 0
+    public var pressure: MemoryPressure = .normal
 
     /// Same definition as Activity Monitor's "Memory Used".
-    var used: UInt64 { app + wired + compressed }
-    var usedFraction: Double { total == 0 ? 0 : min(1, Double(used) / Double(total)) }
+    public var used: UInt64 { app + wired + compressed }
+    public var usedFraction: Double { total == 0 ? 0 : min(1, Double(used) / Double(total)) }
 }
 
-struct DiskSnapshot {
-    var free: Int64 = 0
-    var total: Int64 = 0
+public struct DiskSnapshot {
+    public var free: Int64 = 0
+    public var total: Int64 = 0
 
-    var usedFraction: Double { total == 0 ? 0 : 1 - Double(free) / Double(total) }
+    public var usedFraction: Double { total == 0 ? 0 : 1 - Double(free) / Double(total) }
 }
 
-enum SystemStats {
+public enum SystemStats {
     private static let host = mach_host_self()
 
-    static func memory() -> MemorySnapshot {
+    public static func memory() -> MemorySnapshot {
         var snap = MemorySnapshot()
 
         var stats = vm_statistics64()
@@ -73,7 +73,7 @@ enum SystemStats {
         return snap
     }
 
-    static func disk() -> DiskSnapshot {
+    public static func disk() -> DiskSnapshot {
         let url = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeTotalCapacityKey])
         return DiskSnapshot(free: Int64(values?.volumeAvailableCapacity ?? 0),
@@ -81,10 +81,10 @@ enum SystemStats {
     }
 }
 
-func formatBytes(_ bytes: Int64) -> String {
+public func formatBytes(_ bytes: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
 }
 
-func formatBytes(_ bytes: UInt64) -> String {
+public func formatBytes(_ bytes: UInt64) -> String {
     formatBytes(Int64(clamping: bytes))
 }

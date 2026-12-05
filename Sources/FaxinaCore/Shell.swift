@@ -1,18 +1,18 @@
 import Foundation
 
-enum Shell {
-    static let path = [
+public enum Shell {
+    public static let path = [
         "/opt/homebrew/bin", "/usr/local/bin", "/Applications/Docker.app/Contents/Resources/bin",
         "/usr/bin", "/bin", "/usr/sbin", "/sbin",
     ]
 
-    static func which(_ name: String) -> String? {
+    public static func which(_ name: String) -> String? {
         if name.hasPrefix("/") { return FileManager.default.isExecutableFile(atPath: name) ? name : nil }
         return path.map { "\($0)/\(name)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     @discardableResult
-    static func run(_ executable: String, _ arguments: [String], timeout: TimeInterval = 180) -> (status: Int32, output: String) {
+    public static func run(_ executable: String, _ arguments: [String], timeout: TimeInterval = 180) -> (status: Int32, output: String) {
         guard let exe = which(executable) else { return (-1, "\(executable) não encontrado") }
 
         let process = Process()
@@ -42,7 +42,7 @@ enum Shell {
         return (process.terminationStatus, String(decoding: data, as: UTF8.self))
     }
 
-    static func appleScript(_ source: String) -> Bool {
+    public static func appleScript(_ source: String) -> Bool {
         run("/usr/bin/osascript", ["-e", source]).status == 0
     }
 }

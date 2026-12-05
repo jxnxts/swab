@@ -1,14 +1,25 @@
 import Foundation
+import FaxinaCore
 import Observation
 import ServiceManagement
+
 
 @MainActor
 @Observable
 final class AppModel {
     var memory = SystemStats.memory()
     var disk = SystemStats.disk()
+    var cpu = CPUSnapshot()
+    var battery: BatterySnapshot? = Battery.read()
     var groups: [ProcessGroup] = []
-    var sizes: [String: Int64] = [:]
+    /// Últimas leituras (uma a cada 3 s, ~3 min) para os gráficos pequenos.
+    var cpuHistory: [Double] = []
+    var memoryHistory: [Double] = []
+    var processSort: ProcessSort = .memory {
+        didSet { tick() }
+    }
+    /// A key with a nil value means "measured, but no size" (Docker stopped, root-only folder).
+    var sizes: [String: Int64?] = [:]
     var scanning = false
     var busy: String?
     var lastResult: String?
@@ -19,9 +30,21 @@ final class AppModel {
     var showPercent: Bool {
         didSet { UserDefaults.standard.set(showPercent, forKey: "showPercent") }
     }
+    var showCPU: Bool {
+        didSet { UserDefaults.standard.set(showCPU, forKey: "showCPU") }
+    }
+    var notifyAlerts: Bool {
+        didSet {
+            UserDefaults.standard.set(notifyAlerts, forKey: "notifyAlerts")
+            if notifyAlerts { Alerts.requestPermission() }
+        }
+    }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     private var timer: Timer?
+    private let cpuSampler = CPUSampler()
+    private var alerted = false
+    private static let historyLength = 60
 
     static let lowDisk: Int64 = 10_000_000_000
 
@@ -33,6 +56,9 @@ final class AppModel {
             enabled = Set(Catalog.targets.filter(\.defaultOn).map(\.id))
         }
         showPercent = defaults.bool(forKey: "showPercent")
+        showCPU = defaults.bool(forKey: "showCPU")
+        notifyAlerts = defaults.bool(forKey: "notifyAlerts")
+        _ = cpuSampler.sample() // primeira leitura só serve de base para a variação
 
         let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
@@ -57,17 +83,54 @@ final class AppModel {
         }
     }
 
+    /// Texto ao lado do ícone na barra: "45%" (RAM), "CPU 12%" ou os dois.
+    var menuText: String? {
+        let ram = "\(Int(memory.usedFraction * 100))%"
+        let cpuText = "\(Int(cpu.used * 100))%"
+        switch (showPercent, showCPU) {
+        case (true, true): return "RAM \(ram) · CPU \(cpuText)"
+        case (true, false): return ram
+        case (false, true): return "CPU \(cpuText)"
+        default: return nil
+        }
+    }
+
     var selectedSize: Int64 {
-        Catalog.targets.filter { enabled.contains($0.id) }.compactMap { sizes[$0.id] }.reduce(0, +)
+        Catalog.targets.filter { enabled.contains($0.id) }.compactMap { sizes[$0.id] ?? nil }.reduce(0, +)
     }
 
     func tick() {
         memory = SystemStats.memory()
         disk = SystemStats.disk()
+        cpu = cpuSampler.sample()
+        battery = Battery.read()
+        cpuHistory = Self.appended(cpuHistory, cpu.used)
+        memoryHistory = Self.appended(memoryHistory, memory.usedFraction)
+        checkAlerts()
+        let sort = processSort
         Task.detached(priority: .utility) {
-            let groups = ProcessMonitor.topGroups()
+            let groups = ProcessMonitor.topGroups(sortedBy: sort)
             await MainActor.run { self.groups = groups }
         }
+    }
+
+    private static func appended(_ values: [Double], _ value: Double) -> [Double] {
+        var next = values + [value]
+        if next.count > historyLength { next.removeFirst(next.count - historyLength) }
+        return next
+    }
+
+    /// Avisa uma vez quando passa a precisar de atenção; só de novo depois que voltar ao normal.
+    private func checkAlerts() {
+        guard notifyAlerts else { alerted = needsAttention; return }
+        if needsAttention && !alerted {
+            if memory.pressure == .critical {
+                Alerts.send(title: "Memória crítica", body: "A pressão de memória está crítica. Abra o Faxina para ver quem está usando.")
+            } else {
+                Alerts.send(title: "Pouco espaço em disco", body: "Só restam \(formatBytes(disk.free)). Abra o Faxina para limpar.")
+            }
+        }
+        alerted = needsAttention
     }
 
     // MARK: Actions
@@ -82,7 +145,7 @@ final class AppModel {
         Task.detached(priority: .utility) {
             for target in Catalog.targets {
                 let size = Cleaner.size(of: target)
-                await MainActor.run { self.sizes[target.id] = size }
+                await MainActor.run { _ = self.sizes.updateValue(size, forKey: target.id) }
             }
             await MainActor.run { self.scanning = false }
         }

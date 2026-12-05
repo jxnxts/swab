@@ -1,2 +1,7 @@
 .build/
 build/
+.swiftpm/
+DerivedData/
+*.app
+.DS_Store
+.claude-ui-brief.md

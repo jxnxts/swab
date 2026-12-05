@@ -1,4 +1,6 @@
+import FaxinaCore
 import SwiftUI
+
 
 @main
 struct FaxinaApp: App {
@@ -10,8 +12,8 @@ struct FaxinaApp: App {
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: model.menuSymbol)
-                if model.showPercent {
-                    Text("\(Int(model.memory.usedFraction * 100))%")
+                if let text = model.menuText {
+                    Text(text).monospacedDigit()
                 }
             }
         }
