@@ -171,7 +171,7 @@ enum Render {
         return text + "\n"
     }
 
-    // MARK: autoquit
+    // MARK: unused
 
     static func autoQuit(_ report: AutoQuitReport, names: [String: String], style: Style) -> String {
         func listed(_ bundleIDs: [String]) -> String {
@@ -179,11 +179,11 @@ enum Render {
                 .joined(separator: ", ")
         }
         var rows: [[String]] = [
-            ["Idle quit", report.idleQuit ? "on, after \(AutoQuit.formatStep(report.idleMinutes))" : "off"],
-            ["Last-window quit", report.lastWindowQuit ? "on" : "off"],
+            ["Quit when unused", report.idleQuit ? "on, after \(AutoQuit.formatStep(report.idleMinutes))" : "off"],
+            ["Quit on last window", report.lastWindowQuit ? "on" : "off"],
         ]
         if !report.idleExclusions.isEmpty {
-            rows.append(["Never quit when idle", listed(report.idleExclusions)])
+            rows.append(["Stay open when unused", listed(report.idleExclusions)])
         }
         if !report.lastWindowExclusions.isEmpty {
             rows.append(["Stay open without windows", listed(report.lastWindowExclusions)])

@@ -1,6 +1,6 @@
 ---
 name: swab
-description: Inspect and clean a Mac with the swab command (CPU, memory, disk, battery, top processes, cache cleanup, memory purge, auto-quit of unused apps). Use when the user asks about memory pressure, free disk space, battery, heavy processes, safe cache cleanup or quitting idle apps on macOS, or when an agent needs machine-readable system stats from this computer.
+description: Inspect and clean a Mac with the swab command (CPU, memory, disk, battery, top processes, cache cleanup, memory purge, quitting unused apps). Use when the user asks about memory pressure, free disk space, battery, heavy processes, safe cache cleanup or quitting unused apps on macOS, or when an agent needs machine-readable system stats from this computer.
 ---
 
 # swab
@@ -22,7 +22,7 @@ Requires macOS 14 or later and `swab` on `PATH`.
 | Delete, after the user agreed | `swab clean logs xcode --yes --json` |
 | How much file cache a purge would flush | `swab purge --dry-run --json` |
 | Flush the file cache from memory | `swab purge --json` |
-| Auto-quit settings and timers | `swab autoquit --json` |
+| Which apps will be quit for being unused, and when | `swab unused --json` |
 | Options of one command | `swab help clean` |
 
 Exit status: 0 done, 1 failed, 2 wrong usage, 3 cancelled.
@@ -49,19 +49,19 @@ The cleaner deletes only what its catalog lists. It stays inside the home folder
 
 Do not add delete paths of your own, and do not run `rm` to finish a cleanup.
 
-## Auto-quit
+## Quit unused apps
 
-Swab.app, the menu bar app, does the quitting. `swab autoquit` reads and changes its settings. Both rules are off until turned on.
+Swab.app, the menu bar app, does the quitting. `swab unused` reads and changes its settings. Both rules are off until turned on. The command was called `autoquit` before, and that name still works.
 
 | Intent | Command |
 | --- | --- |
-| Quit apps left unused | `swab autoquit on`, `swab autoquit off` |
-| Set the idle time | `swab autoquit after 8h` (15m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 48h) |
-| Quit an app when its last window closes | `swab autoquit last-window on` |
-| Never quit an app for being idle | `swab autoquit exclude Xcode` |
-| Let an app stay open without windows | `swab autoquit exclude Xcode --last-window` |
-| Take an app off a list | `swab autoquit include Xcode` |
-| Restart an app's timer, or every timer | `swab autoquit reset Slack`, `swab autoquit reset` |
+| Quit apps left unused | `swab unused on`, `swab unused off` |
+| Set how long an app can sit unused | `swab unused after 8h` (15m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 48h) |
+| Quit an app when its last window closes | `swab unused last-window on` |
+| Keep an app open when unused | `swab unused exclude Xcode` |
+| Let an app stay open without windows | `swab unused exclude Xcode --last-window` |
+| Take an app off a list | `swab unused include Xcode` |
+| Restart an app's timer, or every timer | `swab unused reset Slack`, `swab unused reset` |
 
 Apps are asked to quit the way Command-Q asks. Nothing is force quit. Turn a rule on only when the user asked for it.
 
@@ -77,4 +77,4 @@ Keys are camelCase. Sizes are bytes. Percents run from 0 to 100. A value that do
 
 `purge`: `mode` (`dry-run` or `purged`), `cachedBeforeBytes`, `cachedAfterBytes`, `freedBytes`, `memory`.
 
-`autoquit`: `agentRunning`, `idleQuit`, `idleMinutes`, `idleExclusions`, `lastWindowQuit`, `lastWindowExclusions`, `accessibilityGranted`, `apps` (`name`, `bundleID`, `state` as `in-use`, `counting`, `excluded` or `off`, `idleSeconds`, `secondsLeft`, `excludedFromIdleQuit`, `excludedFromLastWindowQuit`).
+`unused`: `agentRunning`, `idleQuit`, `idleMinutes`, `idleExclusions`, `lastWindowQuit`, `lastWindowExclusions`, `accessibilityGranted`, `apps` (`name`, `bundleID`, `state` as `in-use`, `counting`, `excluded` or `off`, `idleSeconds`, `secondsLeft`, `excludedFromIdleQuit`, `excludedFromLastWindowQuit`).

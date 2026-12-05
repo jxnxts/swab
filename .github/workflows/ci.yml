@@ -36,7 +36,9 @@ jobs:
           $swab clean --dry-run
           $swab clean --dry-run --json | python3 -m json.tool > /dev/null
           $swab purge --dry-run
-          $swab autoquit
+          $swab unused
+          # The name the command had before it was renamed.
+          $swab autoquit > /dev/null
           # Deleting without a way to confirm has to be refused.
           if $swab clean < /dev/null; then echo "clean ran without confirmation"; exit 1; fi
 

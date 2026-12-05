@@ -20,7 +20,7 @@ The parser, the output and the safety rules also build on Linux, where `swift te
 
 | Folder | What is in it |
 | --- | --- |
-| `Sources/SwabCore` | Reading the system, the cleanup catalog, the safety rules, auto-quit |
+| `Sources/SwabCore` | Reading the system, the cleanup catalog, the safety rules, quitting unused apps |
 | `Sources/SwabCLI` | The commands, their help and their output |
 | `Sources/swab` | The entry point of the command |
 | `Sources/SwabApp` | The menu bar app |
@@ -43,7 +43,7 @@ The JSON keys in `Sources/SwabCLI/Reports.swift` are an interface that scripts d
 
 Text output follows a few rules. Color and progress lines only appear in a terminal. Every command that deletes has `--dry-run` and asks first. Messages say what happened and what to do next, without exclamation marks.
 
-## Checking auto-quit
+## Checking that unused apps get quit
 
 Unit tests cover the rule that decides when an app is due. The part that watches windows and quits apps only runs on a real Mac:
 

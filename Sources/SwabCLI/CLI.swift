@@ -210,7 +210,7 @@ struct Run {
         return .ok
     }
 
-    // MARK: autoquit
+    // MARK: unused
 
     func autoQuit(_ action: AutoQuitAction) throws -> ExitCode {
         let store = host.autoQuitStore
@@ -242,17 +242,18 @@ struct Run {
         case .setIdleQuit(let on):
             let settings = try change { $0.idleQuit = on }
             message = on
-                ? "Idle quit is on. An app left unused for \(AutoQuit.formatStep(settings.idleMinutes)) will be asked to quit."
-                : "Idle quit is off."
+                ? "Quitting unused apps is on. An app left unused for \(AutoQuit.formatStep(settings.idleMinutes)) will be asked to quit."
+                : "Quitting unused apps is off."
 
         case .setAfter(let minutes):
             let settings = try change { $0.idleMinutes = minutes }
             message = "An app left unused for \(AutoQuit.formatStep(minutes)) will be asked to quit."
-            if !settings.idleQuit { message! += "\nIdle quit is off. Turn it on with 'swab autoquit on'." }
+            if !settings.idleQuit { message! += "\nQuitting unused apps is off. Turn it on with 'swab unused on'." }
 
         case .setLastWindowQuit(let on):
             _ = try change { $0.lastWindowQuit = on }
-            message = on ? "An app will be asked to quit when its last window closes." : "Last-window quit is off."
+            message = on ? "An app will be asked to quit when its last window closes."
+                : "Apps now stay open when their last window closes."
 
         case .setExcluded(let excluded, let queries, let lastWindow):
             let apps = try resolve(queries)
@@ -262,12 +263,12 @@ struct Run {
             _ = try change { settings in
                 for app in apps { settings.setExcluded(excluded, app.bundleID, lastWindow: lastWindow) }
             }
-            let verb = apps.count == 1 ? "is" : "are"
+            let stays = apps.count == 1 ? "stays" : "stay"
             switch (excluded, lastWindow) {
-            case (true, false): message = "\(names(apps)) will not be quit for being idle."
+            case (true, false): message = "\(names(apps)) will stay open when unused."
             case (true, true): message = "\(names(apps)) will stay open without windows."
-            case (false, false): message = "\(names(apps)) \(verb) off the idle list."
-            case (false, true): message = "\(names(apps)) \(verb) off the last-window list."
+            case (false, false): message = "\(names(apps)) no longer \(stays) open when unused."
+            case (false, true): message = "\(names(apps)) no longer \(stays) open without windows."
             }
 
         case .reset(let queries):
