@@ -1,6 +1,6 @@
 cask "swab" do
   version "2.0.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "8c6bd6fba3290fcdf32492ac32b31814144a43c157c55ca08faa9d1448d04f73"
 
   url "https://github.com/jxnxts/swab/releases/download/v#{version}/Swab.dmg",
       verified: "github.com/jxnxts/swab/"
