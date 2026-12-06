@@ -1,6 +1,6 @@
 import { animate, inView, scroll } from 'motion';
 import { animate as animateMini } from 'motion/mini';
-import { mountPanel } from './panel';
+import { mountDock, mountPanel } from './panel';
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,8 +113,11 @@ function setUpTabs(root: HTMLElement): void {
 
   // Autoplay: the commands take turns, and the pill under the active tab fills
   // as its turn runs out. That fill is the clock, so pausing it pauses the turn.
-  // It waits while the pointer or the focus is on the stage and while the stage
-  // is off screen, and it stops for good once the visitor picks a tab.
+  // It waits while the pointer or the focus is on one of the two windows and
+  // while the terminal is off screen, and it stops for good once the visitor
+  // picks a tab. The empty desktop around the windows does not hold it.
+  const WINDOWS = '.term--window, .stage__panel';
+  const terminal = root.querySelector<HTMLElement>('.term--window') ?? root;
   const TURN = 7000;
   const fill = document.createElement('span');
   fill.className = 'tabs__fill';
@@ -151,9 +154,9 @@ function setUpTabs(root: HTMLElement): void {
 
   if (!reducedMotion.matches) {
     indicator.append(fill);
-    root.addEventListener('pointerenter', (event) => {
+    root.addEventListener('pointerover', (event) => {
       if (event.pointerType !== 'mouse') return;
-      hovered = true;
+      hovered = Boolean((event.target as Element).closest(WINDOWS));
       sync();
     });
     root.addEventListener('pointerleave', () => {
@@ -174,14 +177,15 @@ function setUpTabs(root: HTMLElement): void {
         visible = entry.isIntersecting;
         sync();
       },
-      { threshold: 0.4 },
-    ).observe(root);
+      { threshold: 0.3 },
+    ).observe(terminal);
     reducedMotion.addEventListener('change', () => {
       if (reducedMotion.matches) stopAutoplay();
     });
-    // The first command types itself too, once the stage has faded in.
+    // The first command types itself too, once the lid is open and the
+    // screen is on. A phone has no lid to wait for.
     const first = panelOf(selected);
-    if (first) replay(first, 900);
+    if (first) replay(first, window.matchMedia('(min-width: 640px)').matches ? 1900 : 1100);
     startTurn();
   }
 
@@ -212,6 +216,25 @@ function setUpTabs(root: HTMLElement): void {
 }
 
 // The nav pill lifts off the page as soon as the page moves under it.
+// The star buttons show how many stars the repository has, once there are
+// enough to be worth a number. If GitHub does not answer, they stay as they are.
+function setUpStars(): void {
+  const counts = document.querySelectorAll<HTMLElement>('[data-star-count]');
+  if (counts.length === 0) return;
+  fetch('https://api.github.com/repos/jxnxts/swab', { headers: { Accept: 'application/vnd.github+json' } })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((repository: { stargazers_count?: unknown } | null) => {
+      const stars = repository?.stargazers_count;
+      if (typeof stars !== 'number' || stars < 10) return;
+      const text = stars < 1000 ? String(stars) : `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+      counts.forEach((count) => {
+        count.textContent = text;
+        count.hidden = false;
+      });
+    })
+    .catch(() => {});
+}
+
 function setUpNav(nav: HTMLElement): void {
   let lifted = false;
   scroll(() => {
@@ -222,16 +245,33 @@ function setUpNav(nav: HTMLElement): void {
   });
 }
 
-// Depth in the hero: the horizon, the windows and the sponge each move a
-// different distance for the same scroll. The terminal and the panel move
-// together, in pixels, so their top edges stay on one line.
+// The clock in the menu bar of the Mac tells the visitor's own time, written
+// the way the menu bar writes it in the language of the page.
+function setUpClock(bar: HTMLElement): void {
+  const date = bar.querySelector<HTMLElement>('[data-mac-date]');
+  const time = bar.querySelector<HTMLElement>('[data-mac-time]');
+  if (!date || !time) return;
+  const language = document.documentElement.lang || 'en';
+  const day = new Intl.DateTimeFormat(language, { weekday: 'short', day: 'numeric', month: 'short' });
+  const clock = new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit' });
+  const draw = () => {
+    const now = new Date();
+    date.textContent = day.format(now).replace(/,/g, '');
+    time.textContent = clock.format(now);
+  };
+  draw();
+  window.setInterval(draw, 15_000);
+}
+
+// Depth in the hero: the horizon and the terminal each move a different
+// distance for the same scroll. The panel hangs from the menu bar, so it
+// stays where the bar is.
 function setUpHero(wrap: HTMLElement): void {
   if (reducedMotion.matches) return;
   const offset = ['start end', 'end start'] as const;
   const layers: [string, string, string][] = [
     ['.stage__ground', '-5%', '5%'],
     ['.term--window', '14px', '-14px'],
-    ['.stage__panel', '14px', '-14px'],
   ];
   layers.forEach(([selector, from, to]) => {
     const layer = wrap.querySelector<HTMLElement>(selector);
@@ -308,6 +348,7 @@ function setUpStatement(section: HTMLElement): void {
     element,
     // Read from the computed style: a phone moves the chips in the stylesheet.
     x: Number(getComputedStyle(element).getPropertyValue('--x')) / 100,
+    above: Number(getComputedStyle(element).getPropertyValue('--y')) < 50,
     depth: Number(element.style.getPropertyValue('--d')) || 1,
   }));
   // Clutter appears in a shuffled but fixed order, not left to right.
@@ -315,54 +356,84 @@ function setUpStatement(section: HTMLElement): void {
   const band = section.querySelector<HTMLElement>('[data-sweep-band]');
   const sponge = section.querySelector<HTMLElement>('[data-sweep-sponge]');
 
+  // The scene has a way in. While it scrolls up into view, before it pins, the
+  // clutter above the text piles up and the first sentence lights, so the
+  // screen it enters is never empty.
+  const firstStop = tokens.findIndex((token) => /\.$/.test(token.element.textContent ?? ''));
+  const leadIn = firstStop < 0 ? 0 : firstStop + 1;
+  let rank = 0;
+  const entry = chips.map((chip) => (chip.above ? (rank += 1) : Infinity));
+
   const READ_END = 0.66; // every word before the last sentence is lit
   const SWEEP_START = 0.68;
   const SWEEP_END = 0.93;
   let lit = -1;
-  let shown = -1;
+  let shown = '';
+  let approach = 0;
+  let progress = 0;
 
   scroll(
-    (progress: number) => {
-      const reading = clamp((progress - 0.02) / (READ_END - 0.02));
-      const sweep = clamp((progress - SWEEP_START) / (SWEEP_END - SWEEP_START));
+    (value: number) => {
+      approach = value;
+      render();
+    },
+    { target: section, offset: ['start end', 'start start'] },
+  );
 
-      const tail = clamp((progress - READ_END) / 0.08);
-      const count = Math.round(reading * firstLast + tail * (tokens.length - firstLast));
-      if (count !== lit) {
-        lit = count;
-        tokens.forEach((token, index) => token.element.classList.toggle('is-on', index < count));
-      }
-
-      const visible = Math.round(clamp(reading / 0.92) * chips.length);
-      if (visible !== shown) {
-        shown = visible;
-        chips.forEach((chip, index) => chip.element.classList.toggle('is-on', order[index] < visible));
-      }
-
-      const width = window.innerWidth;
-      chips.forEach((chip) => {
-        const drift = (0.5 - progress) * 90 * chip.depth;
-        // The pass reaches a chip when it gets to where the chip sits.
-        const local = clamp((sweep - chip.x * 0.55) / 0.4);
-        const push = local * local * width * 1.15;
-        chip.element.style.transform = `translate(${push}px, ${drift - local * 40}px) rotate(${local * 50}deg)`;
-        chip.element.style.opacity = String(1 - clamp((local - 0.55) / 0.45));
-      });
-
-      if (band) {
-        band.style.opacity = String(Math.sin(sweep * Math.PI));
-        band.style.transform = `translateX(${-60 + sweep * 185}vw) skewX(-12deg)`;
-      }
-      if (sponge) {
-        const height = window.innerHeight;
-        const x = -0.25 * width + sweep * 1.4 * width;
-        const y = height * (0.7 + Math.sin(sweep * Math.PI * 3) * 0.035);
-        sponge.style.opacity = sweep > 0 && sweep < 1 ? '1' : '0';
-        sponge.style.transform = `translate(${x}px, ${y}px) rotate(${-14 + sweep * 30}deg)`;
-      }
+  scroll(
+    (value: number) => {
+      progress = value;
+      render();
     },
     { target: section, offset: ['start start', 'end end'] },
   );
+
+  function render(): void {
+    const reading = clamp((progress - 0.02) / (READ_END - 0.02));
+    const sweep = clamp((progress - SWEEP_START) / (SWEEP_END - SWEEP_START));
+
+    const tail = clamp((progress - READ_END) / 0.08);
+    const count = Math.max(
+      Math.round(clamp((approach - 0.5) / 0.45) * leadIn),
+      Math.round(reading * firstLast + tail * (tokens.length - firstLast)),
+    );
+    if (count !== lit) {
+      lit = count;
+      tokens.forEach((token, index) => token.element.classList.toggle('is-on', index < count));
+    }
+
+    const visible = Math.round(clamp(reading / 0.92) * chips.length);
+    const entered = Math.round(clamp((approach - 0.14) / 0.62) * rank);
+    if (`${visible} ${entered}` !== shown) {
+      shown = `${visible} ${entered}`;
+      chips.forEach((chip, index) =>
+        chip.element.classList.toggle('is-on', order[index] < visible || entry[index] <= entered),
+      );
+    }
+
+    const width = window.innerWidth;
+    chips.forEach((chip) => {
+      // On a phone the rows sit close to the text, so they travel less.
+      const drift = (0.5 - progress) * (width < 760 ? 36 : 90) * chip.depth;
+      // The pass reaches a chip when it gets to where the chip sits.
+      const local = clamp((sweep - chip.x * 0.55) / 0.4);
+      const push = local * local * width * 1.15;
+      chip.element.style.transform = `translate(${push}px, ${drift - local * 40}px) rotate(${local * 50}deg)`;
+      chip.element.style.opacity = String(1 - clamp((local - 0.55) / 0.45));
+    });
+
+    if (band) {
+      band.style.opacity = String(Math.sin(sweep * Math.PI));
+      band.style.transform = `translateX(${-60 + sweep * 185}vw) skewX(-12deg)`;
+    }
+    if (sponge) {
+      const height = window.innerHeight;
+      const x = -0.25 * width + sweep * 1.4 * width;
+      const y = height * (0.7 + Math.sin(sweep * Math.PI * 3) * 0.035);
+      sponge.style.opacity = sweep > 0 && sweep < 1 ? '1' : '0';
+      sponge.style.transform = `translate(${x}px, ${y}px) rotate(${-14 + sweep * 30}deg)`;
+    }
+  }
 }
 
 // A heading split into words keeps its full text as its name for a screen reader.
@@ -495,7 +566,7 @@ function setUpCopy(root: HTMLElement): void {
       return;
     }
     button.classList.add('is-copied');
-    label.textContent = 'Copied';
+    label.textContent = label.dataset.copyDone ?? 'Copied';
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       button.classList.remove('is-copied');
@@ -562,6 +633,7 @@ function setUpFaq(list: HTMLElement): void {
 }
 
 document.querySelectorAll<HTMLElement>('[data-nav]').forEach(setUpNav);
+setUpStars();
 // A mark that fails to load leaves its name to speak for itself.
 document.querySelectorAll<HTMLImageElement>('[data-logo]').forEach((image) => {
   const drop = () => image.remove();
@@ -573,8 +645,10 @@ document.querySelectorAll<HTMLImageElement>('[data-logo]').forEach((image) => {
 document.querySelectorAll<HTMLElement>('[data-panel]').forEach((mount) => {
   mountPanel(mount, mount.dataset.panel === 'hero' ? 'hero' : 'demo');
 });
+document.querySelectorAll<HTMLElement>('[data-dock]').forEach(mountDock);
 document.querySelectorAll<HTMLElement>('[data-term]').forEach(setUpTabs);
 document.querySelectorAll<HTMLElement>('[data-hero]').forEach(setUpHero);
+document.querySelectorAll<HTMLElement>('.mac').forEach(setUpClock);
 document.querySelectorAll<HTMLElement>('[data-float]').forEach(setUpFloat);
 document.querySelectorAll<HTMLElement>('[data-sweep]').forEach(setUpStatement);
 document.querySelectorAll<HTMLElement>('[data-split]').forEach(setUpSplit);

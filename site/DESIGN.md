@@ -25,9 +25,12 @@ Three rules follow from that:
 | `--deep`, `--deep-2` | The safety section and its chips |
 | `--on-deep`, `--on-deep-2`, `--on-deep-line` | Text and lines on navy |
 | `--term` | Terminal windows |
+| `--bezel` | The black glass and the notch of the Mac's screen |
+| `--alu`, `--alu-2`, `--alu-3` | The aluminium of the MacBook, light to shade |
 | `--accent`, `--accent-soft` | Focus ring, hover ring, the open chevron |
+| `--star` | The star on the GitHub button, under the pointer |
 
-Every hue sits between 218 and 262 in OKLCH, so the neutrals read as sea and navy and never as grey. Shadows are tinted with the ink. There is no pure black on the page.
+Every hue sits between 218 and 262 in OKLCH, so the neutrals read as sea and navy and never as grey. The gold of the star is the one warm color in the interface, and it shows only under the pointer. Shadows are tinted with the ink. There is no pure black on the page.
 
 ## Type
 
@@ -68,6 +71,19 @@ Rules:
 - Only the mop and the sponge appear large. They are the brand.
 - New stickers must match the set: soft clay render, navy, white and sea blue with one warm color, lit from the top left, transparent background. Export at 256px for inline use and 720px for art, as WebP.
 
+## The Mac
+
+The stage of the hero is a MacBook seen from the front. It is drawn in HTML and CSS, with no picture of a Mac and no artwork of Apple's.
+
+- **The proportion of a MacBook.** From 1024 pixels the screen is 16 by 10, as wide as the page allows and never taller than 80% of the viewport, so the whole Mac fits a viewport once the page scrolls to it. It is at least 632 pixels tall, which is what the longest terminal output needs above the Dock. From 640 to 1023 pixels the screen fills what the first viewport leaves under the copy.
+- **No Mac on a phone.** Under 640 pixels there is no lid, menu bar or base. The stage is a card of sea with the Terminal window on it, whole, as tall as the longest output so the card keeps its height from one tab to the next.
+- **A lid and a base.** The screen has a bezel of black glass, thicker at the bottom, with the aluminium edge of the lid around it. The notch cuts the menu bar in two and holds the camera. Under the lid is the base, a slab of aluminium a little wider than the lid, with the lip that opens it. The aluminium has three tokens, `--alu`, `--alu-2` and `--alu-3`, from light to shade.
+- **A menu bar.** On the left are the menus of Terminal, the app in front. On the right are Swab's menu bar item, then Wi-Fi, the battery and the visitor's own time. The item shows the memory reading of the panel. The glyphs are drawn for this page. The bar is decoration, so it is hidden from screen readers. A narrow screen shows fewer menus.
+- **Two windows.** From 1024 pixels the panel hangs 6 pixels under the menu bar, where the app opens it, and Swab's item is pressed. The Terminal window sits lower, on the desktop, whole, and ends above the Dock. Below 1024 pixels there is no panel and no Dock, so the screen holds the Terminal window alone, and the window runs off the bottom edge.
+- **Tabs in the window.** The three commands are tabs in the bar of the Terminal window. On a phone they take the whole bar and each shows its verb alone.
+- **It opens and it cleans.** The MacBook comes in closed. The lid opens, the screen lights up, and a pointer clicks Swab's item to open the panel. On the cleanup tab a pointer presses Clean up and answers the question, as the terminal answers `y`.
+- **A Dock that Swab cleans.** From 1024 pixels the screen has a Dock with Terminal and the apps the panel lists as open, each with the dot of an open app. When the panel quits an app that went unused, the icon shrinks out of the Dock, and it comes back when the app opens again. In the hero the panel has two more apps close to their time, Music and Mail, and an app that returns starts from the same idle time, so the Dock keeps changing. The icons are the drawings of the panel, made for this page. Swab is not in the Dock, because the app lives in the menu bar.
+
 ## The panel
 
 The menu bar panel on the page is not a screenshot. It is drawn in HTML and SVG from the SwiftUI sources of the app, `Sources/SwabApp/PanelView.swift` and `PanelComponents.swift`, and it works: the gauges tick, the sections open, the switches switch, and Clean up asks before it deletes. `src/panel.ts` runs it and `src/styles/panel.css` draws it.
@@ -75,20 +91,24 @@ The menu bar panel on the page is not a screenshot. It is drawn in HTML and SVG 
 - **Same measures as the app.** Spacing steps of 4, 6, 8, 12 and 16, radius 10 for boxes and 6 for rows, a 44 point ring with a 4 point line, system type at 13, 11 and 10 points, and the system colors of the dark appearance. When the app changes, change these with it.
 - **One unit.** Every length is a multiple of `--u`, one point of the real panel. In a narrow card `--u` shrinks and the whole panel shrinks with it.
 - **Same numbers as the terminal.** The panel shows the Mac of the hero terminal: 18% CPU, 6.1 GB of 15 GB, 47.1 GB free of 343.1 GB, and 403 MB to clean. In the hero it follows the tabs. A dry run measures, a cleanup deletes, a status check shows the CPU.
-- **Same words as the app.** Every string in the panel is a string of the app, from the same sources.
-- **The stage sets its height in the hero.** Next to the terminal the panel keeps one section open, and its top edge is on the line of the terminal's. On a tall stage it ends 24 pixels above the edge of the stage and the open list scrolls inside it, so the three sections stay in view. On a short stage it runs off the edge, as the terminal always does. It is never a short card over empty water, and never cut in the middle by accident.
+- **Same words as the app.** Every string in the panel is a string of the app, from the same sources. On the Portuguese page they are the app's Portuguese strings, and sizes take a decimal comma as they do in the app.
+- **The stage sets its height in the hero.** Under the menu bar the panel keeps one section open. It ends above the Dock and the open list scrolls inside it, so the three sections stay in view. It is never cut in the middle by accident.
 - **A pointer shows it in use.** In the feature card a pointer clicks through the panel until the visitor does. It waits while the pointer is over the panel or the panel is off screen, and it stops for good at the first click or key.
 - The app icons in its lists are small drawings made for this page, not the icons of the apps.
 
 ## Logos
 
-The marks next to the names of tools, on the clutter chips and in the list of categories, come from [logo.dev](https://logo.dev) and load from `img.logo.dev`. They are the only requests the page makes to another host.
+The marks next to the names of tools, on the clutter chips and in the list of categories, come from [logo.dev](https://logo.dev) and load from `img.logo.dev`. The only other request to another host is one to `api.github.com`, for the number of stars.
 
 - A mark stands next to the name of its tool and never replaces it, so its `alt` is empty. If one fails to load, the script removes it and the name stays.
 - Marks are 16 or 18 pixels, on a white tile with rounded corners. They keep their own colors, and nothing else on the page takes a color from them.
 - No tool mark in a title, a button or the nav.
 
-The nav has one mark of its own, GitHub's, drawn inline in the ink color. It stands in place of the word, so its link has an `aria-label`.
+The nav has one mark of its own, GitHub's, drawn inline in the ink color on the star button.
+
+## Flags
+
+The link to the other language is a flag with no word next to it: Brazil's on the English page, the United States' on the Portuguese one. The flags are drawn inline at 22 by 16 pixels, simplified, in their own colors, with a hairline around them. The link names the language in its `aria-label` and its `title`.
 
 ## Motion
 
@@ -96,9 +116,9 @@ Motion says one thing: something gets wiped clean. There are four kinds, and the
 
 | Kind | Where | How |
 | --- | --- | --- |
-| Pinned scrub | The statement | Scroll position drives it. Words light up, chips appear, then the sponge crosses and pushes the chips off |
-| Enter | Titles, cards, rows, the closing card | Runs once when the element comes into view. Titles rise word by word, cards rise out of a 4px blur, the closing card wipes in from the left |
-| Parallax | The stage, the floating sponge, the mop | A few percent of travel tied to scroll. The terminal and the panel travel the same distance, so their top edges stay on one line |
+| Pinned scrub | The statement | Scroll position drives it. The first sentence lights up and the chips above the text appear while the scene scrolls in, so the screen is never empty. Once it pins, the other words light up, the other chips appear, then the sponge crosses and pushes the chips off |
+| Enter | Titles, cards, rows, the closing card, the MacBook | Runs once when the element comes into view. Titles rise word by word, cards rise out of a 4px blur, the closing card wipes in from the left. The lid of the MacBook opens, its screen lights up, and the panel opens under a pointer |
+| Parallax | The stage, the mop | A few percent of travel tied to scroll. In the hero the horizon and the terminal move. The menu bar and the panel under it stay still |
 | Live | The panel | A reading a second, as in the app. The chart slides one step, the rings follow, a countdown runs |
 
 Timing and easing are tokens:
@@ -112,7 +132,7 @@ Rules:
 
 - A press scales to 0.96. Hover effects sit behind `(hover: hover) and (pointer: fine)`, so a tap never leaves one stuck.
 - Animate `transform`, `opacity`, `filter` and `clip-path`. The one exception is the height of an open question.
-- The hero tabs play on their own, 7 seconds each, and the pill under the active tab fills to show the time left. They wait while the pointer or the focus is on the stage and while the stage is off screen, and they stop for good at the first click or arrow key. Under `prefers-reduced-motion` they never start.
+- The hero tabs play on their own, 7 seconds each, and the pill under the active tab fills to show the time left. They wait while the pointer or the focus is on the Terminal window or the panel and while the terminal is off screen, and they stop for good at the first click or arrow key. The empty desktop around the windows does not hold them. Under `prefers-reduced-motion` they never start.
 - Scroll effects use Motion's `scroll()` and `inView()`. No scroll listeners on the window.
 - Hidden starting states apply only when the script has run (`.js` on the root) and the visitor has not asked for less motion. Without JavaScript, or under `prefers-reduced-motion`, every element is in its final place, the statement is a plain paragraph, and the questions are native `<details>`.
 
@@ -120,9 +140,14 @@ Rules:
 
 | Component | Class | Notes |
 | --- | --- | --- |
-| Nav | `.nav` | A floating pill. Gains a shadow after 12px of scroll. The GitHub link is the mark alone, `.nav__icon` |
+| Nav | `.nav` | A floating pill. Gains a shadow after 12px of scroll. The star button joins the install button from 560px, the flag from 600px, the links from 960px |
+| Language link | `.lang`, `.footer__lang`, `.flag` | The flag of the other language, in the nav and in the footer |
+| Star button | `.star`, `.star--xl` | Links to the repository. A small pill in the nav, a large one in the closing card. The star turns gold and rotates under the pointer. The count shows from 10 stars |
 | Button | `.btn`, `.btn--primary`, `.btn--secondary` | 52px tall pill. `.btn--nav` is the small one, `.btn--xl` the large one. One label per action across the page |
-| Stage | `.stage` | The horizon with the tabs, the terminal and the panel |
+| Stage | `.stage`, `.mac-base` | The screen and the base of the MacBook. See "The Mac" |
+| Menu bar | `.mac` | The menu bar of that screen, with the notch and Swab's item |
+| Dock | `.dock`, `.dock__app` | The Dock of that screen, from 1024 pixels. `.is-gone` is an app Swab quit |
+| Tabs | `.tabs` | The three commands, in the bar of the Terminal window |
 | Panel | `.swp` | The Swab panel, working. See "The panel" |
 | Mark | `.lg` | A tool's logo next to its name |
 | Statement | `.statement` | The pinned scene |
@@ -137,4 +162,4 @@ Rules:
 - Sentences are short and say what the command does. No slogans.
 - No em dashes. Use a full stop or a comma.
 - Commands, flags and paths are in mono.
-- One name per thing: "Install with Homebrew" is the same label in the nav, the hero and the closing card. The disk image is "Download the app" on a button and "Download Swab.dmg" where the file is named.
+- One name per thing: "Install with Homebrew" is the same label in the nav, the hero and the closing card. The Portuguese page follows the same rule with its own labels. The disk image is "Download the app" on a button and "Download Swab.dmg" where the file is named.

@@ -11,6 +11,9 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="%VITE_SITE_URL%" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%" />
+    <link rel="alternate" hreflang="pt-BR" href="%VITE_SITE_URL%pt/" />
+    <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 
@@ -57,6 +60,15 @@
       <symbol id="i-github" viewBox="0 0 24 24">
         <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
       </symbol>
+      <symbol id="i-star" viewBox="0 0 16 16">
+        <path d="m8 1.75 1.93 3.91 4.32.63-3.13 3.05.74 4.3L8 11.61l-3.86 2.03.74-4.3-3.13-3.05 4.32-.63z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-flag-br" viewBox="0 0 22 16">
+        <path fill="#009c3b" d="M0 0h22v16H0z" />
+        <path fill="#ffdf00" d="M11 2l8.4 6-8.4 6-8.4-6z" />
+        <circle cx="11" cy="8" r="3.5" fill="#002776" />
+        <path d="M7.7 7.1c2.5-.5 5 .3 6.6 2.2" fill="none" stroke="#fff" stroke-width=".8" />
+      </symbol>
       <symbol id="i-chev" viewBox="0 0 16 16">
         <path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
@@ -73,10 +85,14 @@
           <a href="#features">Features</a>
           <a href="#safety">Safety</a>
           <a href="#faq">Questions</a>
-          <a class="nav__icon" href="https://github.com/jxnxts/swab" rel="noopener" aria-label="Swab on GitHub">
-            <svg class="i" aria-hidden="true"><use href="#i-github" /></svg>
-          </a>
         </nav>
+        <a class="lang" href="./pt/" lang="pt-BR" hreflang="pt-BR" aria-label="Português" title="Português"><svg class="flag" aria-hidden="true"><use href="#i-flag-br" /></svg></a>
+        <a class="star" href="https://github.com/jxnxts/swab" rel="noopener" aria-label="Star Swab on GitHub">
+          <svg class="i star__mark" aria-hidden="true"><use href="#i-github" /></svg>
+          <span>Star</span>
+          <svg class="i star__star" aria-hidden="true"><use href="#i-star" /></svg>
+          <span class="star__count" data-star-count hidden></span>
+        </a>
         <a class="btn btn--primary btn--nav" href="#install">Install with Homebrew</a>
       </div>
     </header>
@@ -104,7 +120,6 @@
           </div>
 
           <div class="stage-wrap" data-hero>
-            <img class="float float--sponge" src="./src/assets/stickers/sponge-720.webp" width="720" height="720" alt="" decoding="async" data-float />
             <div class="stage" data-term>
             <picture>
               <source
@@ -124,22 +139,38 @@
               />
             </picture>
 
-            <div class="tabs" role="tablist" aria-label="Commands recorded in a terminal">
-              <span class="tabs__ind" data-tab-ind aria-hidden="true"></span>
-              <button class="tab" role="tab" id="tab-preview" aria-controls="screen-preview" aria-selected="true">
-                Preview<span class="tab__more"> a cleanup</span>
-              </button>
-              <button class="tab" role="tab" id="tab-run" aria-controls="screen-run" aria-selected="false" tabindex="-1">
-                Run<span class="tab__more"> the cleanup</span>
-              </button>
-              <button class="tab" role="tab" id="tab-check" aria-controls="screen-check" aria-selected="false" tabindex="-1">
-                Check<span class="tab__more"> the Mac</span>
-              </button>
+            <div class="mac" aria-hidden="true">
+              <div class="mac__menus"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span class="mac__more">Help</span></div>
+              <span class="mac__notch"></span>
+              <div class="mac__status">
+                <span class="mac__swab">
+                  <svg viewBox="0 0 16 16"><path d="M2.8 11.5A6 6 0 1 1 13.2 11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><path d="M8 8.5 5.2 5.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><circle cx="8" cy="8.5" r="1.2" fill="currentColor" /></svg>
+                  <span data-mac-memory>41%</span>
+                  <span class="mac__pointer"><svg viewBox="0 0 17 24"><path d="M1.5 1.5v18.2l4.6-4.3 3 6.9 2.9-1.3-3-6.8h6.2z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></svg></span>
+                </span>
+                <svg class="mac__wifi" viewBox="0 0 16 16"><path d="M1.3 5.7a9.5 9.5 0 0 1 13.4 0M3.5 7.9a6.4 6.4 0 0 1 9 0M5.7 10.1a3.3 3.3 0 0 1 4.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><circle cx="8" cy="12.4" r="1.1" fill="currentColor" /></svg>
+                <svg class="mac__battery" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45" /><rect x="2" y="2" width="14" height="8" rx="1.8" fill="currentColor" /><rect x="21.6" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".45" /></svg>
+                <span class="mac__clock"><span class="mac__date" data-mac-date>Sun Dec 6</span> <span data-mac-time>9:41 AM</span></span>
+              </div>
             </div>
 
             <div class="stage__windows">
               <div class="term term--window">
-                <div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="term__bar term__bar--tabs">
+                  <span class="term__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <div class="tabs" role="tablist" aria-label="Commands recorded in a terminal">
+                    <span class="tabs__ind" data-tab-ind aria-hidden="true"></span>
+                    <button class="tab" role="tab" id="tab-preview" aria-controls="screen-preview" aria-selected="true">
+                      Preview<span class="tab__more"> a cleanup</span>
+                    </button>
+                    <button class="tab" role="tab" id="tab-run" aria-controls="screen-run" aria-selected="false" tabindex="-1">
+                      Run<span class="tab__more"> the cleanup</span>
+                    </button>
+                    <button class="tab" role="tab" id="tab-check" aria-controls="screen-check" aria-selected="false" tabindex="-1">
+                      Check<span class="tab__more"> the Mac</span>
+                    </button>
+                  </div>
+                </div>
 
                 <div class="term__body" role="tabpanel" id="screen-preview" aria-labelledby="tab-preview" tabindex="0">
                   <div class="l"><span class="t-ps">$ </span><span data-type>swab clean --dry-run</span></div>
@@ -196,7 +227,9 @@
 
               <div class="stage__panel" data-panel="hero"></div>
             </div>
+            <div class="dock" data-dock aria-hidden="true"></div>
             </div>
+            <div class="mac-base" aria-hidden="true"></div>
           </div>
         </div>
       </section>
@@ -402,7 +435,7 @@
                     <svg class="i i--copy" aria-hidden="true"><use href="#i-copy" /></svg>
                     <svg class="i i--check" aria-hidden="true"><use href="#i-check" /></svg>
                   </span>
-                  <span data-copy-label>Copy commands</span>
+                  <span data-copy-label data-copy-done="Copied">Copy commands</span>
                 </button>
               </div>
             </article>
@@ -674,7 +707,14 @@
               <p class="lead">
                 <code>swab clean --dry-run</code> lists what a cleanup would delete, and deletes nothing.
               </p>
-              <a class="btn btn--primary btn--xl" href="#install">Install with Homebrew</a>
+              <div class="cta__actions">
+                <a class="btn btn--primary btn--xl" href="#install">Install with Homebrew</a>
+                <a class="btn btn--secondary btn--xl star star--xl" href="https://github.com/jxnxts/swab" rel="noopener">
+                  <svg class="i star__star" aria-hidden="true"><use href="#i-star" /></svg>
+                  <span>Star on GitHub</span>
+                  <span class="star__count" data-star-count hidden></span>
+                </a>
+              </div>
             </div>
           </div>
           <img class="cta__art" src="./src/assets/stickers/mop-720.webp" width="720" height="720" alt="" loading="lazy" decoding="async" data-float />
@@ -691,6 +731,7 @@
             <a href="https://github.com/jxnxts/swab/issues" rel="noopener">Issues</a>
             <a href="https://github.com/jxnxts/swab/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
             <a href="https://github.com/jxnxts/swab/blob/main/LICENSE" rel="noopener">License</a>
+            <a class="footer__lang" href="./pt/" lang="pt-BR" hreflang="pt-BR" aria-label="Português" title="Português"><svg class="flag" aria-hidden="true"><use href="#i-flag-br" /></svg></a>
           </nav>
         </div>
       </div>
