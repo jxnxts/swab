@@ -10,6 +10,7 @@ You need macOS 14 or later and the Xcode Command Line Tools. Xcode itself is not
 swift build                 # the swab command and the app
 swift test                  # the tests
 ./scripts/build-app.sh      # build/Swab.app and .build/release/swab
+./scripts/build-dmg.sh      # build/Swab.dmg, for Apple silicon and Intel
 ```
 
 `swift run swab status` runs the command without installing it. `swift run SwabApp --window` opens the menu bar panel in a plain window, which is easier to work on than the menu bar.
@@ -72,6 +73,66 @@ Unit tests cover the rule that decides when an app is due. The part that watches
 
 The script opens and quits TextEdit a few times. Quit Swab first, and save anything open in TextEdit.
 
+## Branches
+
+| Branch | What it holds |
+| --- | --- |
+| `main` | The last release. Homebrew and the website read it, so it only changes when a version ships |
+| `develop` | What the next release will have. Branch from here, and open pull requests into here |
+| `feature/<name>`, `fix/<name>` | One change, cut from `develop` |
+| `release/<version>` | A version being prepared, cut from `develop` and merged into `main` |
+| `hotfix/<name>` | A fix that cannot wait for the next release, cut from `main` and merged into `main` |
+
+CI refuses a pull request into `main` from any other kind of branch.
+
+A hotfix that changes the app or the command gets a new version and goes through the release steps below. One that only changes the website or the documentation needs no version and no tag.
+
+After anything is merged into `main`, merge `main` back into `develop`, so the two do not drift apart.
+
 ## Pull requests
 
 Keep a pull request to one change. Say what it does and how you tested it. CI builds on macOS and runs the tests, and it has to pass.
+
+## Releasing
+
+Versions follow [Semantic Versioning](https://semver.org). The JSON keys and the exit statuses are the interface: a change that breaks a script is a major version. A tag is `v` and the version, such as `v2.1.0`.
+
+The version is written in four files: `Sources/SwabCore/SwabInfo.swift`, `Resources/Info.plist`, `Formula/swab.rb` and `Casks/swab.rb`. `./scripts/release.sh check` fails if they disagree, and CI runs it.
+
+To ship 2.1.0:
+
+```sh
+git switch develop && git pull
+git switch -c release/2.1.0
+./scripts/release.sh prepare 2.1.0
+```
+
+`prepare` writes the version to those four files, builds `build/Swab.dmg` and writes its checksum to the cask. Keep that file. A second build has another checksum, and the cask would not match it.
+
+Add the version to `CHANGELOG.md`, commit, and open a pull request from `release/2.1.0` into `main`. When it is merged:
+
+```sh
+git switch main && git pull
+./scripts/release.sh publish
+```
+
+`publish` checks that the disk image is the one the cask names, creates the tag `v2.1.0`, and publishes the GitHub release with the disk image and the notes from `CHANGELOG.md`. From then on `brew upgrade` and the download link on the website give 2.1.0.
+
+Then bring `main` back into `develop`:
+
+```sh
+git switch develop && git pull
+git merge --no-ff main -m "Merge main into develop after 2.1.0"
+git push
+```
+
+The website is not part of a release. To publish it, follow [site/README.md](site/README.md).
+
+### Signing
+
+The disk image is signed ad hoc and is not notarized, so macOS asks before the first open. With a Developer ID certificate and a `notarytool` profile, both scripts sign and notarize:
+
+```sh
+SWAB_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+SWAB_NOTARY_PROFILE=swab ./scripts/release.sh prepare 2.1.0
+```
