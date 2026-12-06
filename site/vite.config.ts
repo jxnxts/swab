@@ -56,5 +56,13 @@ export default defineConfig({
   plugins: [panelImage()],
   server: { port: 5173, strictPort: false },
   preview: { port: 4173 },
-  build: { target: 'es2022', cssMinify: 'lightningcss', assetsInlineLimit: 2048 },
+  build: {
+    target: 'es2022',
+    cssMinify: 'lightningcss',
+    assetsInlineLimit: 2048,
+    // Two pages: the English one at the root and the Portuguese one in pt/.
+    rollupOptions: {
+      input: { main: resolve(here, 'index.html'), pt: resolve(here, 'pt/index.html') },
+    },
+  },
 });

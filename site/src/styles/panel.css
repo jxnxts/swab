@@ -752,9 +752,8 @@
 /* Next to the terminal
 
    In the hero the panel hangs beside the terminal, and the stage decides how
-   tall it may be. On a tall stage the panel ends above the edge of the stage
-   and the open list scrolls inside it, so the three sections stay in view. On
-   a short stage it runs off the edge, the way the terminal does. */
+   tall it may be. It ends above the Dock and the open list scrolls inside it,
+   so the three sections stay in view. */
 
 .stage__panel .swp > *,
 .stage__panel .swp-sec,
@@ -797,14 +796,6 @@
   mask-image: linear-gradient(#000 calc(100% - var(--u, 1px) * 22), transparent);
 }
 
-@container stage (min-height: 480px) {
-  .stage__panel .swp {
-    max-height: calc(100cqh - 24px);
-  }
-}
-
-@container stage (max-height: 479.98px) {
-  .stage__panel .swp {
-    min-height: calc(100cqh + 32px);
-  }
+.stage__panel .swp {
+  max-height: calc(100cqh - 92px);
 }

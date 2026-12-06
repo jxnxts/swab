@@ -1,6 +1,6 @@
 # Swab site
 
-The landing page for [Swab](https://github.com/jxnxts/swab). One static page, built with Vite.
+The landing page for [Swab](https://github.com/jxnxts/swab). A static page in English and in Portuguese, built with Vite.
 
 ## Run it
 
@@ -21,11 +21,11 @@ npm run dev        # http://localhost:5173
 
 ## How it is built
 
-- **Vite 8 and TypeScript, no framework.** The page is plain HTML in `index.html`, so it reads in full without JavaScript.
+- **Vite 8 and TypeScript, no framework.** The page is plain HTML in `index.html`, so it reads in full without JavaScript. `pt/index.html` is the same page in Portuguese.
 - **CSS by hand.** `src/styles/tokens.css` holds every color, size, radius, shadow and timing. `src/styles/main.css` holds the components. [DESIGN.md](DESIGN.md) explains the system: color, type, stickers and motion.
 - **[Motion](https://motion.dev)** for what moves by script: the hero tabs, which take turns on their own until you pick one, and the command each one types, the pinned statement where the clutter piles up and a sponge wipes it away, the reveals as sections come into view, and the questions that open and close. The hero entrance is CSS. Under `prefers-reduced-motion`, and without JavaScript, everything sits in its final place.
-- **The panel is code.** The Swab panel in the hero and in the feature card is HTML and SVG, drawn from the SwiftUI sources of the app and run by `src/panel.ts`. It shows the same numbers as the terminal next to it, and it answers clicks. [DESIGN.md](DESIGN.md) says how it is kept in step with the app.
-- **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages. The only requests to another host are the logos of the tools named on the page, which come from [logo.dev](https://logo.dev). Instrument Sans is the variable file with the width axis: titles use it condensed, text uses it at normal width. Both are under the SIL Open Font License.
+- **The panel is code.** The Swab panel in the hero and in the feature card is HTML and SVG, drawn from the SwiftUI sources of the app and run by `src/panel.ts`. It shows the same numbers as the terminal next to it, and it answers clicks. The hero draws a MacBook around the two, in HTML and CSS: the lid with its notch and menu bar, a Dock that loses the apps Swab quits, and the base. It opens as the page comes in. [DESIGN.md](DESIGN.md) says how it is kept in step with the app.
+- **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages. The page makes two kinds of request to another host. The logos of the tools it names come from [logo.dev](https://logo.dev), and the script asks `api.github.com` once for the number of stars. Instrument Sans is the variable file with the width axis: titles use it condensed, text uses it at normal width. Both are under the SIL Open Font License.
 
 The whole page is about 445 KB over the wire. The two Instrument Sans files are 120 KB of that, and the stickers are 110 KB. The logos are a few kilobytes each and load as they come into view.
 
@@ -33,7 +33,15 @@ The whole page is about 445 KB over the wire. The two Instrument Sans files are 
 
 Every claim on the page is in the repository's README or in the output of the `swab` command. The terminal in the hero shows the output from `docs/demo.gif`, which CI records with the real binary, copied character for character. The terminal in the first feature card shows `swab help`.
 
-If a command, a flag or a cleanup category changes, change it here too. `rg -n "unused|--dry-run|--json|brew " index.html` finds the places.
+If a command, a flag or a cleanup category changes, change it here too. `rg -n "unused|--dry-run|--json|brew " index.html pt/index.html` finds the places.
+
+## The Portuguese page
+
+`pt/index.html` is a translation of `index.html`, kept in step by hand. A change to the copy or the markup of one is a change to both. The two pages share the styles, the script and the images.
+
+- The terminal stays in English on both pages, because the `swab` command prints English.
+- The panel is in Portuguese. `src/panel.ts` has the app's own Portuguese strings, from `Resources/pt-BR.lproj/Localizable.strings`, keyed by the English text as they are there. It picks the language from the `lang` of the page.
+- Each page names the other in `<link rel="alternate" hreflang>` and links to it from the nav and the footer. The link is the flag of the other language, drawn inline in the sprite at the top of the page.
 
 The download links point at `releases/latest/download/Swab.dmg`, which GitHub sends to the newest release. They need no change when a version ships.
 

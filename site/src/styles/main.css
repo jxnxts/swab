@@ -389,30 +389,142 @@ output {
     background-size var(--d-base) var(--ease-out);
 }
 
-/* The GitHub mark stands for the word. Its link has a name for screen readers. */
-.nav__links .nav__icon {
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-inline: -8px;
-  padding: 0;
-  border-radius: 50%;
-  background: none;
+/* Star on GitHub: the mark, the word and a star that turns gold under the
+   pointer. The count shows once the script has read it. */
+.star {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding-inline: 12px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  /* Closer to the install button than the links are to each other. */
+  margin-right: calc(var(--s-2) - var(--s-6));
   transition:
-    color var(--d-fast) var(--ease-out),
+    box-shadow var(--d-fast) var(--ease-out),
+    translate var(--d-fast) var(--ease-out),
     scale var(--d-press) var(--ease-out);
 }
 
-.nav__icon .i {
-  width: 20px;
-  height: 20px;
+.star--xl {
+  margin-right: 0;
 }
 
-.nav__icon:active {
+.star:active {
   scale: 0.96;
 }
 
-@media (min-width: 860px) {
+.star__mark {
+  width: 18px;
+  height: 18px;
+}
+
+.star__star {
+  fill: transparent;
+  color: var(--ink-2);
+  transition:
+    color var(--d-fast) var(--ease-out),
+    fill var(--d-fast) var(--ease-out),
+    rotate var(--d-base) var(--ease-out),
+    scale var(--d-base) var(--ease-out);
+}
+
+.star__count {
+  padding-left: 9px;
+  box-shadow: -1px 0 0 var(--line);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.star--xl {
+  display: inline-flex;
+  gap: 10px;
+  height: 64px;
+  padding-inline: var(--s-5) var(--s-6);
+  box-shadow: var(--shadow-1);
+  font-size: var(--t-lead);
+}
+
+.star--xl .star__star {
+  width: 20px;
+  height: 20px;
+  color: var(--ink);
+}
+
+.cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .star:hover {
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      var(--shadow-1);
+  }
+
+  .star:hover .star__star {
+    color: var(--star);
+    fill: var(--star);
+    rotate: 72deg;
+    scale: 1.15;
+  }
+}
+
+/* The other language: its flag alone, in the colors of the flag. The link
+   carries the name of the language in its aria-label and its title. */
+.flag {
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px oklch(0.21 0.055 262 / 0.14);
+}
+
+.lang {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  /* Next to the star, as one group with the install button. */
+  margin-right: calc(var(--s-1) - var(--s-6));
+  transition:
+    background-color var(--d-fast) var(--ease-out),
+    scale var(--d-press) var(--ease-out);
+}
+
+.lang:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lang:hover {
+    background-color: var(--mist);
+  }
+}
+
+/* The star and the flag come in before the links: they fit next to the
+   install button on a tablet, and the links need more width. */
+@media (min-width: 560px) {
+  .star {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 600px) {
+  .lang {
+    display: grid;
+  }
+}
+
+@media (min-width: 960px) {
   .nav__links {
     display: flex;
     align-items: center;
@@ -491,41 +603,34 @@ output {
   margin-top: var(--s-7);
 }
 
-/* The sponge rests on the corner of the stage, half on it and half off. */
-.float--sponge {
-  position: absolute;
-  top: calc(-1 * clamp(40px, 5.4vw, 84px));
-  right: clamp(4px, 3vw, 56px);
-  z-index: 2;
-  width: clamp(84px, 11vw, 176px);
-  height: auto;
-  rotate: 11deg;
-  filter: drop-shadow(0 10px 10px oklch(0.21 0.055 262 / 0.16))
-    drop-shadow(0 24px 28px oklch(0.21 0.055 262 / 0.18));
-  pointer-events: none;
-}
-
-/* On a phone the tabs run the full width of the stage, so the sponge sits
-   almost entirely above it. */
-@media (max-width: 639px) {
-  .float--sponge {
-    top: -58px;
-    right: 6px;
-    width: 76px;
-  }
-}
-
+/* The stage is the screen of a MacBook, seen from the front: black glass with
+   the aluminium edge of the lid around it. All of it is drawn here. */
 .stage {
   position: relative;
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--s-4) var(--s-4) 0;
-  border-radius: var(--r-xl);
+  border: solid var(--bezel);
+  border-width: 6px 6px 9px;
+  border-radius: 16px 16px 5px 5px;
   overflow: hidden;
   background: var(--sea);
   isolation: isolate;
+  box-shadow:
+    0 0 0 1.5px var(--alu-2),
+    0 0 0 2.5px oklch(0.21 0.055 262 / 0.12);
+}
+
+/* The screen is dark until the lid is open. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: oklch(0.1 0.01 262);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .stage__ground,
@@ -543,54 +648,219 @@ output {
   scale: 1.14;
 }
 
+/* The base of the MacBook: a slab of aluminium, a little wider than the lid,
+   with the lip that opens it. */
+.mac-base {
+  position: relative;
+  flex: none;
+  height: 10px;
+  margin-inline: -3%;
+  border-radius: 2px 2px 12px 12px / 2px 2px 9px 9px;
+  background: linear-gradient(var(--alu) 0%, var(--alu-2) 55%, var(--alu-3) 100%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.9),
+    inset 0 -1px 0 oklch(0.21 0.055 262 / 0.18),
+    0 20px 26px -14px oklch(0.21 0.055 262 / 0.4);
+}
+
+.mac-base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 14%;
+  height: 40%;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(var(--alu-3), var(--alu-2));
+  box-shadow: inset 0 1px 1px oklch(0.21 0.055 262 / 0.3);
+}
+
+/* The menu bar. The menus on the left are Terminal's, the app in front. On
+   the right are Swab's item and the clock. A narrow screen shows fewer. */
+.mac {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding-inline: 10px 8px;
+  background: oklch(1 0 0 / 0.46);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mac__menus {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mac__menus b {
+  font-weight: 700;
+}
+
+.mac__menus span,
+.mac__wifi,
+.mac__battery,
+.mac__date,
+.mac__pointer {
+  display: none;
+}
+
+.mac__notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 84px;
+  height: 100%;
+  border-radius: 0 0 8px 8px;
+  background: var(--bezel);
+}
+
+/* The camera. */
+.mac__notch::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, oklch(0.5 0.09 255), oklch(0.22 0.04 262) 62%);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.07);
+}
+
+.mac__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mac__swab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mac__swab > svg,
+.mac__wifi {
+  width: 15px;
+  height: 15px;
+}
+
+.mac__battery {
+  width: 24px;
+  height: 12px;
+}
+
+.mac__clock {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .stage {
+    border-width: 8px 8px 12px;
+    border-radius: 20px 20px 6px 6px;
+  }
+
+  .mac-base {
+    height: 14px;
+  }
+
+  .mac {
+    height: 28px;
+    padding-inline: 14px 10px;
+    font-size: 13px;
+  }
+
+  .mac__menus span:nth-child(-n + 3),
+  .mac__wifi,
+  .mac__battery,
+  .mac__date {
+    display: inline;
+  }
+
+  .mac__notch {
+    width: 132px;
+    border-radius: 0 0 9px 9px;
+  }
+
+  .mac__status {
+    gap: 14px;
+  }
+
+  .mac__swab > svg,
+  .mac__wifi {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The tabs sit in the bar of the terminal window, the way the tabs of a
+   Terminal window do. */
 .tabs {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-1);
-  padding: var(--s-1);
-  border-radius: 26px;
-  background: oklch(1 0 0 / 0.55);
+  flex: 1 1 0;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: oklch(1 0 0 / 0.07);
 }
 
 .tab {
   position: relative;
   z-index: 1;
+  flex: 1 1 0;
   height: 40px;
-  padding-inline: var(--s-4);
+  padding-inline: var(--s-2);
   border: 0;
   border-radius: var(--r-pill);
   background: none;
-  color: var(--ink);
+  color: oklch(0.93 0.01 240 / 0.7);
   font: inherit;
-  font-size: 15px;
+  font-family: var(--sans);
+  font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: color var(--d-fast) var(--ease-out);
 }
 
 .tab[aria-selected='true'] {
-  background: var(--paper);
+  background: oklch(1 0 0 / 0.14);
+  color: #ffffff;
 }
 
 .tabs--js .tab[aria-selected='true'] {
   background: none;
 }
 
-/* On a phone the three tabs share one row, so each shows its verb alone. The
-   rest of the label stays in the name a screen reader gets. */
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: #ffffff;
+  }
+}
+
+/* On a phone the three tabs share the width of the window, so each shows its
+   verb alone. The rest of the label stays in the name a screen reader gets. */
 @media (max-width: 479px) {
-  .tabs {
-    flex-wrap: nowrap;
-    align-self: stretch;
-  }
-
-  .tab {
-    flex: 1 1 0;
-    padding-inline: var(--s-2);
-  }
-
   .tab__more {
     position: absolute;
     width: 1px;
@@ -607,8 +877,7 @@ output {
   left: 0;
   display: none;
   border-radius: var(--r-pill);
-  background: var(--paper);
-  box-shadow: var(--shadow-1);
+  background: oklch(1 0 0 / 0.14);
   transform-origin: 0 50%;
   overflow: hidden;
 }
@@ -617,11 +886,22 @@ output {
   display: block;
 }
 
+/* On the dark window the focus ring is a lighter blue, and the ring of the
+   output sits inside the window, which clips what leaves it. */
+.tab:focus-visible,
+.term--window .term__body:focus-visible {
+  outline-color: oklch(0.78 0.13 250);
+}
+
+.term--window .term__body:focus-visible {
+  outline-offset: -2px;
+}
+
 /* While the tabs play on their own, the pill fills as the turn runs out. */
 .tabs__fill {
   position: absolute;
   inset: 0;
-  background: var(--accent-soft);
+  background: oklch(1 0 0 / 0.16);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -635,7 +915,8 @@ output {
   gap: var(--s-5);
   width: 100%;
   min-height: 0;
-  margin-top: var(--s-4);
+  margin-top: var(--s-2);
+  padding-inline: var(--s-2);
 }
 
 .stage__panel {
@@ -643,24 +924,175 @@ output {
   flex: none;
 }
 
+.dock {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .stage__windows {
+    margin-top: var(--s-3);
+    padding-inline: var(--s-4);
+  }
+}
+
+/* From here the screen is wide enough for the app: the panel hangs under
+   Swab's menu bar item, and the item is pressed because the panel is open. */
 @media (min-width: 1024px) {
   .stage {
-    padding-inline: var(--s-6);
+    border-width: 10px 10px 14px;
+    border-radius: 24px 24px 7px 7px;
   }
 
-  /* The panel reads the height of this row to decide how tall it may be. */
+  .mac-base {
+    height: 18px;
+    border-radius: 2px 2px 18px 18px / 2px 2px 13px 13px;
+  }
+
+  .mac {
+    height: 30px;
+    padding-inline: var(--s-4) var(--s-3);
+  }
+
+  .mac__menus {
+    gap: 18px;
+  }
+
+  /* The last menu gives way on a narrow screen, where the notch needs the room. */
+  .mac__menus span:not(.mac__more) {
+    display: inline;
+  }
+
+  .mac__notch {
+    width: 168px;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .mac__notch::after {
+    width: 6px;
+    height: 6px;
+  }
+
+  .mac__swab {
+    height: 22px;
+    padding-inline: 7px;
+    border-radius: 6px;
+    background: oklch(0.21 0.055 262 / 0.14);
+  }
+
+  /* The pointer that opens the panel as the page comes in. */
+  .mac__pointer {
+    position: absolute;
+    top: 55%;
+    left: 55%;
+    z-index: 4;
+    display: block;
+    width: 17px;
+    height: 24px;
+    opacity: 0;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+    transform-origin: 20% 10%;
+    pointer-events: none;
+  }
+
+  .mac__pointer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The screen has the proportion of a MacBook's, 16 by 10, and the whole Mac
+     fits a viewport once the page scrolls to it. The least height is what the
+     longest terminal output needs above the Dock. */
+  .stage-wrap {
+    --mac-h: clamp(632px, 80svh, 800px);
+    flex: none;
+    align-self: center;
+    width: min(100%, calc(var(--mac-h) * 1.6));
+    min-height: 0;
+  }
+
+  .stage {
+    flex: none;
+    aspect-ratio: 16 / 10;
+    min-height: 632px;
+  }
+
+  /* The panel reads the height of this row to decide how tall it may be. The
+     row starts right under the menu bar, where the panel hangs. */
   .stage__windows {
     container: stage / size;
-  }
-
-  /* The terminal always runs off the bottom edge of the stage, however tall
-     the stage is. The extra covers the distance it travels on scroll. */
-  .term--window {
-    min-height: calc(100cqh + 32px);
+    margin-top: 6px;
+    padding-inline: var(--s-5);
   }
 
   .stage__panel {
     display: block;
+  }
+
+  /* The Dock holds Terminal and the apps the panel lists as open. An app
+     Swab quits shrinks out of it, and comes back when it opens again. */
+  .dock {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    padding: 5px 6px 9px;
+    border-radius: 19px;
+    background: oklch(1 0 0 / 0.3);
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.38),
+      0 0 0 1px oklch(0.21 0.055 262 / 0.1),
+      0 14px 30px -12px oklch(0.21 0.055 262 / 0.45);
+    translate: -50% 0;
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+
+  .dock__app {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    margin-inline: 1px;
+    transition:
+      width 420ms var(--ease-in-out),
+      margin 420ms var(--ease-in-out),
+      opacity 260ms var(--ease-out),
+      scale 420ms var(--ease-in-out);
+  }
+
+  .dock__app svg {
+    display: block;
+    width: 46px;
+    height: 46px;
+    filter: drop-shadow(0 2px 3px oklch(0.21 0.055 262 / 0.28));
+  }
+
+  /* The dot of an app that is open. */
+  .dock__app::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: oklch(0.21 0.055 262 / 0.7);
+    translate: -50% 0;
+  }
+
+  .dock__app.is-gone {
+    width: 0;
+    margin-inline: 0;
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@media (min-width: 1200px) {
+  .mac__menus .mac__more {
+    display: inline;
   }
 }
 
@@ -680,6 +1112,67 @@ output {
   height: 520px;
   border-radius: var(--r-md) var(--r-md) 0 0;
   box-shadow: var(--shadow-3);
+  /* A line longer than the window stops at its edge, as in a terminal. */
+  overflow: hidden;
+}
+
+/* Without the panel next to it, the terminal reaches the bottom edge of the
+   stage however tall the stage is. */
+@media (max-width: 1023.98px) {
+  .stage__windows {
+    align-items: stretch;
+  }
+
+  .term--window {
+    height: auto;
+    min-height: 520px;
+  }
+}
+
+/* A phone has no room for a Mac. There the stage is a card of sea with the
+   Terminal window on it, whole. */
+@media (max-width: 639.98px) {
+  .stage-wrap {
+    flex: none;
+    min-height: 0;
+    margin-top: var(--s-6);
+  }
+
+  .stage {
+    flex: none;
+    border: 0;
+    border-radius: var(--r-lg);
+    box-shadow: none;
+  }
+
+  .stage::after,
+  .mac,
+  .mac-base {
+    display: none;
+  }
+
+  .stage__windows {
+    flex: none;
+    margin-top: 0;
+    padding: var(--s-3) var(--s-3) var(--s-5);
+  }
+
+  /* As tall as the longest output, so the card keeps its height from one
+     tab to the next. */
+  .term--window {
+    min-height: 460px;
+    border-radius: var(--r-md);
+  }
+}
+
+/* On the wide screen the terminal is a whole window on the desktop, lower
+   than the panel, and it ends above the Dock. */
+@media (min-width: 1024px) {
+  .term--window {
+    height: min(520px, calc(100cqh - 124px));
+    margin-top: 26px;
+    border-radius: var(--r-md);
+  }
 }
 
 .term__bar {
@@ -695,6 +1188,42 @@ output {
   height: 10px;
   border-radius: 50%;
   background: oklch(1 0 0 / 0.2);
+}
+
+/* The bar that holds the tabs. On a phone the tabs take all of it. */
+.term__bar--tabs {
+  height: 58px;
+  padding-inline: var(--s-2);
+}
+
+.term__lights {
+  display: none;
+  gap: var(--s-2);
+}
+
+@media (min-width: 640px) {
+  .term__bar--tabs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: var(--s-3);
+    height: 52px;
+    padding-inline: var(--s-4);
+  }
+
+  .term__lights {
+    display: flex;
+  }
+
+  .tabs {
+    flex: none;
+  }
+
+  .tab {
+    flex: none;
+    height: 32px;
+    padding-inline: var(--s-3);
+    font-size: 13px;
+  }
 }
 
 .term__body {
@@ -902,20 +1431,20 @@ output {
     display: block;
   }
 
-  .chip:nth-child(1) { --x: 4 !important; --y: 12 !important; }
-  .chip:nth-child(5) { --x: 53 !important; --y: 12 !important; }
-  .chip:nth-child(2) { --x: 8 !important; --y: 18.5 !important; }
-  .chip:nth-child(3) { --x: 29 !important; --y: 18.5 !important; }
-  .chip:nth-child(6) { --x: 78 !important; --y: 18.5 !important; }
-  .chip:nth-child(13) { --x: 20 !important; --y: 25 !important; }
-  .chip:nth-child(4) { --x: 60 !important; --y: 25 !important; }
-  .chip:nth-child(7) { --x: 5 !important; --y: 71 !important; }
-  .chip:nth-child(11) { --x: 42 !important; --y: 71 !important; }
-  .chip:nth-child(9) { --x: 70 !important; --y: 71 !important; }
-  .chip:nth-child(8) { --x: 12 !important; --y: 77.5 !important; }
-  .chip:nth-child(14) { --x: 66 !important; --y: 77.5 !important; }
-  .chip:nth-child(10) { --x: 3 !important; --y: 84 !important; }
-  .chip:nth-child(12) { --x: 50 !important; --y: 84 !important; }
+  .chip:nth-child(1) { --x: 4 !important; --y: 10.5 !important; }
+  .chip:nth-child(5) { --x: 53 !important; --y: 10.5 !important; }
+  .chip:nth-child(2) { --x: 8 !important; --y: 16.5 !important; }
+  .chip:nth-child(3) { --x: 29 !important; --y: 16.5 !important; }
+  .chip:nth-child(6) { --x: 78 !important; --y: 16.5 !important; }
+  .chip:nth-child(13) { --x: 20 !important; --y: 22.5 !important; }
+  .chip:nth-child(4) { --x: 60 !important; --y: 22.5 !important; }
+  .chip:nth-child(7) { --x: 5 !important; --y: 73 !important; }
+  .chip:nth-child(11) { --x: 42 !important; --y: 73 !important; }
+  .chip:nth-child(9) { --x: 70 !important; --y: 73 !important; }
+  .chip:nth-child(8) { --x: 12 !important; --y: 79 !important; }
+  .chip:nth-child(14) { --x: 66 !important; --y: 79 !important; }
+  .chip:nth-child(10) { --x: 3 !important; --y: 85 !important; }
+  .chip:nth-child(12) { --x: 50 !important; --y: 85 !important; }
 }
 
 /* On a short phone the rows nearest the text make way for it. */
@@ -1111,10 +1640,23 @@ a.card .link {
   }
 }
 
-/* The narrowest phones: the nav button gives up some padding to fit. */
+/* On a phone the nav holds the name and the install button, so they can sit
+   closer. The Portuguese label is the longer one, and it has to fit too. */
+@media (max-width: 559px) {
+  .nav__row {
+    gap: var(--s-3);
+  }
+}
+
+/* The narrowest phones: the nav and its button give up some padding to fit. */
 @media (max-width: 359px) {
+  .nav__row {
+    gap: var(--s-2);
+    padding-left: var(--s-3);
+  }
+
   .btn--nav {
-    padding-inline: var(--s-3);
+    padding-inline: 10px;
     font-size: 13px;
   }
 }
@@ -1837,14 +2379,47 @@ a.card .link {
     animation-delay: calc(460ms + var(--i, 0) * 100ms);
   }
 
+  /* The MacBook comes in closed. The lid opens, the screen lights up, and on
+     a wide screen a pointer clicks Swab's menu bar item to open the panel. */
   .stage-wrap {
-    animation: settle 1000ms var(--ease-out) 200ms both;
+    animation: appear 500ms var(--ease-out) 150ms both;
   }
 
-  .float--sponge {
-    animation:
-      sponge-drop 800ms var(--ease-out) 760ms both,
-      bob 5.5s ease-in-out 1600ms infinite;
+  @media (min-width: 640px) {
+    .stage {
+      transform-origin: 50% 100%;
+      animation: lid-open 1100ms cubic-bezier(0.22, 1, 0.36, 1) 350ms backwards;
+    }
+
+    .stage::after {
+      animation: screen-on 520ms ease-out 1200ms backwards;
+    }
+  }
+
+  /* On a phone the card of sea rises with the rest of the hero. */
+  @media (max-width: 639.98px) {
+    .stage-wrap {
+      animation: fade-up var(--d-enter) var(--ease-out) 760ms both;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .mac__pointer {
+      animation: pointer-click 1700ms var(--ease-in-out) 1650ms both;
+    }
+
+    .mac__swab {
+      animation: item-press 1ms linear 2740ms backwards;
+    }
+
+    .stage__panel {
+      transform-origin: 60% 0;
+      animation: panel-open 300ms var(--ease-out) 2760ms backwards;
+    }
+
+    .dock {
+      animation: dock-in 600ms var(--ease-out) 1500ms backwards;
+    }
   }
 
   .cta__art {
@@ -1959,16 +2534,74 @@ a.card .link {
   }
 }
 
-@keyframes settle {
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(28px) scale(0.975);
   }
 }
 
-@keyframes bob {
-  50% {
-    translate: 0 -9px;
+@keyframes lid-open {
+  from {
+    transform: perspective(3200px) rotateX(-84deg);
+  }
+
+  to {
+    transform: perspective(3200px) rotateX(0deg);
+  }
+}
+
+@keyframes screen-on {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes pointer-click {
+  0% {
+    opacity: 0;
+    translate: -150px 130px;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  58% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  64% {
+    scale: 0.86;
+  }
+
+  72% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes item-press {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes panel-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
+  }
+}
+
+@keyframes dock-in {
+  from {
+    translate: -50% 140%;
   }
 }
 
@@ -1995,14 +2628,6 @@ a.card .link {
 
   96% {
     rotate: 4deg;
-  }
-}
-
-@keyframes sponge-drop {
-  from {
-    opacity: 0;
-    translate: 0 -36px;
-    rotate: 34deg;
   }
 }
 

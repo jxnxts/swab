@@ -45,18 +45,112 @@ const SPARK_STEP = SPARK_W / (CAPACITY - 1);
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// The same wording the app uses, from Sources/SwabApp/L10n.swift.
+// The page in Portuguese shows the panel in Portuguese. The words are the
+// app's own, from Resources/pt-BR.lproj/Localizable.strings, and the key is the
+// English text, as it is there. %@ stands for a value, %1$@ for the first one.
+const PT: Record<string, string> = {
+  Memory: 'Memória',
+  Disk: 'Disco',
+  'User %@, system %@': 'Usuário %1$@, sistema %2$@',
+  '%@ of %@': '%1$@ de %2$@',
+  '%@ free of %@': '%1$@ livres de %2$@',
+  'Normal pressure': 'Pressão normal',
+  '%@ file cache': '%@ de cache de arquivos',
+  'Clean up': 'Limpar',
+  'Free memory': 'Liberar memória',
+  '%@ in %@': '%1$@ em %2$@',
+  '1 category': '1 categoria',
+  '%@ categories': '%@ categorias',
+  'Apps and tools rebuild these files when they need them. Deleting cannot be undone.':
+    'Os apps e as ferramentas recriam esses arquivos quando precisam. Não dá para desfazer.',
+  Cancel: 'Cancelar',
+  'Delete %@': 'Apagar %@',
+  'Deleting…': 'Apagando…',
+  'Deleting %@…': 'Apagando %@…',
+  'Deleted %@.': 'Foram apagados %@.',
+  'Deleted %@. Free disk space went from %@ to %@.':
+    'Foram apagados %1$@. O espaço livre em disco foi de %2$@ para %3$@.',
+  'Flushing the file cache…': 'Esvaziando o cache de arquivos…',
+  'Flushed %@ of file cache from memory.': 'Foram liberados %@ de cache de arquivos da memória.',
+  Processes: 'Processos',
+  'What is using the most memory or CPU. Quit one to free what it holds.':
+    'O que mais está usando memória ou CPU. Encerre um processo para liberar o que ele ocupa.',
+  Quit: 'Encerrar',
+  'Quit %@': 'Encerrar %@',
+  'Asked %@ to quit.': 'O Swab pediu para encerrar %@.',
+  'What to clean': 'O que limpar',
+  'Measure again': 'Medir de novo',
+  'Files that apps and tools rebuild when they need them. Clean up deletes what is switched on here.':
+    'Arquivos que os apps e as ferramentas recriam quando precisam. Limpar apaga o que estiver ativado aqui.',
+  'Quit unused apps': 'Encerrar apps sem uso',
+  'Swab quits apps the way Command-Q does, so an app with unsaved work asks you first.':
+    'O Swab encerra os apps como o Command-Q faria: se houver algo não salvo, o app pergunta antes.',
+  'When unused for': 'Sem uso há',
+  'Quit apps left unused': 'Encerrar apps que ficam sem uso',
+  'Time unused': 'Tempo sem uso',
+  'When the last window closes': 'Ao fechar a última janela',
+  'Quit apps when their last window closes': 'Encerrar apps ao fechar a última janela',
+  'Switch on a rule to see which apps Swab will quit, and when.':
+    'Ative uma regra para ver quais apps o Swab vai encerrar, e quando.',
+  'No other apps are open.': 'Nenhum outro app está aberto.',
+  Off: 'Desativado',
+  On: 'Ativado',
+  'Keep open': 'Manter aberto',
+  'Kept open': 'Fica aberto',
+  'In use': 'Em uso',
+  'Quits in %@': 'Encerra em %@',
+  'Quits when its last window closes': 'Encerra ao fechar a última janela',
+  'under 1 min': 'menos de 1 min',
+  '%@ minutes': '%@ minutos',
+  '1 hour': '1 hora',
+  '%@ hours': '%@ horas',
+  'App caches': 'Caches de apps',
+  '~/Library/Caches, except Apple and iCloud': '~/Library/Caches, menos Apple e iCloud',
+  'Developer caches': 'Caches de desenvolvimento',
+  'Xcode and simulators': 'Xcode e simuladores',
+  'DerivedData, simulator caches, previews': 'DerivedData, caches dos simuladores, prévias',
+  'Build cache and images no container uses': 'Cache de build e imagens sem contêiner',
+  'Old tool versions': 'Versões antigas de ferramentas',
+  'Old Codex and cursor-agent releases': 'Versões antigas do Codex e do cursor-agent',
+  'Claude Code temp files': 'Temporários do Claude Code',
+  'Closed sessions in /private/tmp': 'Sessões encerradas em /private/tmp',
+  'Models and browsers': 'Modelos e navegadores',
+  'Hugging Face, Playwright and Puppeteer downloads': 'Downloads do Hugging Face, Playwright e Puppeteer',
+  Trash: 'Lixo',
+  'macOS cleanup queue': 'Fila de limpeza do macOS',
+  '/private/var/dirs_cleaner, needs the admin password': '/private/var/dirs_cleaner, pede a senha de administrador',
+  'not running': 'parado',
+  unknown: 'desconhecido',
+  // Not in the app: the names macOS gives these apps, and the name of the drawing.
+  Calculator: 'Calculadora',
+  Music: 'Música',
+  Notes: 'Notas',
+  Preview: 'Pré-Visualização',
+  'The Swab panel, as an illustration you can try': 'O painel do Swab, numa ilustração que você pode testar',
+};
+
+const portuguese = document.documentElement.lang.toLowerCase().startsWith('pt');
+
+function t(key: string, ...values: (string | number)[]): string {
+  const text = (portuguese && PT[key]) || key;
+  let next = 0;
+  return text.replace(/%(?:(\d)\$)?@/g, (_, place?: string) => String(values[place ? Number(place) - 1 : next++] ?? ''));
+}
+
+// The same wording the app uses, from Sources/SwabApp/L10n.swift: "24.3 GB" in
+// English and "24,3 GB" in Portuguese.
 function bytes(value: number): string {
   if (value < KB) return `${Math.round(value)} B`;
   if (value < MB) return `${Math.round(value / KB)} KB`;
   if (value < GB) return `${Math.round(value / MB)} MB`;
-  return `${(value / GB).toFixed(1).replace(/\.0$/, '')} GB`;
+  const text = `${(value / GB).toFixed(1).replace(/\.0$/, '')} GB`;
+  return portuguese ? text.replace('.', ',') : text;
 }
 
 const percent = (fraction: number) => `${Math.round(Math.min(1, Math.max(0, fraction)) * 100)}%`;
 
 function timeLeft(seconds: number): string {
-  if (seconds < 60) return 'under 1 min';
+  if (seconds < 60) return t('under 1 min');
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
@@ -66,11 +160,11 @@ function timeLeft(seconds: number): string {
 }
 
 function stepName(minutes: number): string {
-  if (minutes < 60) return `${minutes} minutes`;
-  return minutes === 60 ? '1 hour' : `${minutes / 60} hours`;
+  if (minutes < 60) return t('%@ minutes', minutes);
+  return minutes === 60 ? t('1 hour') : t('%@ hours', minutes / 60);
 }
 
-const categories = (count: number) => (count === 1 ? '1 category' : `${count} categories`);
+const categories = (count: number) => (count === 1 ? t('1 category') : t('%@ categories', count));
 
 // Small drawings in the place of SF Symbols and of the apps' own icons.
 const ICON = {
@@ -94,7 +188,33 @@ const ICON = {
     '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4" fill="#fdfdfb"/><path d="M1 5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1H1z" fill="#ffd426"/><path d="M4 9.2h10M4 11.7h10M4 14.2h6.5" stroke="#c9c9c4" stroke-width=".9" stroke-linecap="round"/></svg>',
   preview:
     '<svg viewBox="0 0 18 18"><defs><linearGradient id="swp-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1668e3"/></linearGradient></defs><rect x="1" y="1" width="16" height="16" rx="4" fill="url(#swp-pv)"/><rect x="4" y="4.4" width="10" height="7.4" rx="1.2" fill="#fff"/><path d="m4.6 11 2.6-2.8 2 2 1.6-1.4 2.6 2.6" fill="none" stroke="#1668e3" stroke-width=".9" stroke-linejoin="round"/><circle cx="11.2" cy="6.6" r=".9" fill="#ffb300"/><rect x="6.5" y="13" width="5" height="1.6" rx=".8" fill="#0b3f9c"/></svg>',
+  mail: '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4" fill="#2f8cf5"/><rect x="4" y="5.6" width="10" height="6.8" rx="1.3" fill="#fff"/><path d="m4.5 6.3 4.5 3.5 4.5-3.5" fill="none" stroke="#2f8cf5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  music:
+    '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4" fill="#fa3c55"/><path d="M7.5 12.1V6.1l5-1.1v6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.3" cy="12.1" r="1.5" fill="#fff"/><circle cx="11.3" cy="11" r="1.5" fill="#fff"/></svg>',
+  terminal:
+    '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4" fill="#1c2130"/><rect x="1.5" y="1.5" width="15" height="15" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".28"/><path d="m4.9 6.4 2.6 2.4-2.6 2.4M9 11.6h4" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
+
+// The Dock of the Mac in the hero: Terminal, and the apps the panel lists as
+// open. When Swab quits one, it leaves the Dock, and it comes back when the
+// panel says it is open again.
+const DOCK: [string, keyof typeof ICON][] = [
+  ['Terminal', 'terminal'],
+  ['Google Chrome', 'chrome'],
+  ['Music', 'music'],
+  ['Mail', 'mail'],
+  ['Calculator', 'calculator'],
+  ['Notes', 'notes'],
+  ['Preview', 'preview'],
+];
+
+export function mountDock(dock: HTMLElement): void {
+  dock.innerHTML = DOCK.map(([name, id]) => `<span class="dock__app" data-name="${name}">${ICON[id]}</span>`).join('');
+  dock.closest('[data-term]')?.addEventListener('swab:dock', (event) => {
+    const { name, open } = (event as CustomEvent<{ name: string; open: boolean }>).detail;
+    dock.querySelector(`[data-name="${name}"]`)?.classList.toggle('is-gone', !open);
+  });
+}
 
 const blank = '<span class="swp-row__icon"></span>';
 const icon = (name: keyof typeof ICON) => `<span class="swp-row__icon">${ICON[name]}</span>`;
@@ -136,7 +256,7 @@ const TEMPLATE = `
     <span class="swp__gear" aria-hidden="true">${ICON.gear}</span>
   </div>
   <div class="swp__tiles">
-    ${ring('cpu', 'CPU')}${ring('memory', 'Memory')}${ring('disk', 'Disk')}
+    ${ring('cpu', 'CPU')}${ring('memory', t('Memory'))}${ring('disk', t('Disk'))}
   </div>
   <div class="swp-box swp-detail" data-r="detail">
     <div class="swp-detail__row"><span data-r="d-title"></span><span data-r="d-primary"></span></div>
@@ -147,27 +267,27 @@ const TEMPLATE = `
     <div class="swp-detail__sub" data-r="d-secondary"></div>
   </div>
   <div class="swp__actions" data-r="actions">
-    <button class="swp-btn swp-btn--prom" data-act="clean"><span>Clean up</span><span class="swp-btn__size" data-r="clean-size"></span></button>
-    <button class="swp-btn" data-act="free">Free memory</button>
+    <button class="swp-btn swp-btn--prom" data-act="clean"><span>${t('Clean up')}</span><span class="swp-btn__size" data-r="clean-size"></span></button>
+    <button class="swp-btn" data-act="free">${t('Free memory')}</button>
   </div>
   <div class="swp-box swp-confirm" data-r="confirm" hidden></div>
   <div class="swp__status" data-r="status" role="status" hidden></div>
   <div class="swp__sections" data-r="sections">
-    ${section('processes', 'Processes', 'What is using the most memory or CPU. Quit one to free what it holds.', '<div class="swp-box swp-list" data-r="list-processes"></div>')}
-    ${section('targets', 'What to clean', 'Files that apps and tools rebuild when they need them. Clean up deletes what is switched on here.', '<div class="swp-box swp-list swp-list--scroll" data-r="list-targets"></div>')}
+    ${section('processes', t('Processes'), t('What is using the most memory or CPU. Quit one to free what it holds.'), '<div class="swp-box swp-list" data-r="list-processes"></div>')}
+    ${section('targets', t('What to clean'), t('Files that apps and tools rebuild when they need them. Clean up deletes what is switched on here.'), '<div class="swp-box swp-list swp-list--scroll" data-r="list-targets"></div>')}
     ${section(
       'quit',
-      'Quit unused apps',
-      'Swab quits apps the way Command-Q does, so an app with unsaved work asks you first.',
+      t('Quit unused apps'),
+      t('Swab quits apps the way Command-Q does, so an app with unsaved work asks you first.'),
       `<div class="swp-box swp-rules">
         <div class="swp-rule">
-          <span>When unused for</span>
-          <button class="swp-pop" data-act="step" data-r="step" aria-label="Time unused"><span></span>${ICON.updown}</button>
-          <button class="swp-sw" role="switch" data-act="rule" data-id="idle" aria-label="Quit apps left unused"><i></i></button>
+          <span>${t('When unused for')}</span>
+          <button class="swp-pop" data-act="step" data-r="step" aria-label="${t('Time unused')}"><span></span>${ICON.updown}</button>
+          <button class="swp-sw" role="switch" data-act="rule" data-id="idle" aria-label="${t('Quit apps left unused')}"><i></i></button>
         </div>
         <div class="swp-rule">
-          <span>When the last window closes</span>
-          <button class="swp-sw" role="switch" data-act="rule" data-id="last" aria-label="Quit apps when their last window closes"><i></i></button>
+          <span>${t('When the last window closes')}</span>
+          <button class="swp-sw" role="switch" data-act="rule" data-id="last" aria-label="${t('Quit apps when their last window closes')}"><i></i></button>
         </div>
       </div>
       <div class="swp-box" data-r="list-apps"></div>`,
@@ -177,9 +297,15 @@ const TEMPLATE = `
 
 export function mountPanel(mount: HTMLElement, mode: Mode): void {
   const root = document.createElement('div');
+  // In the hero the panel is on the screen of a Mac. The menu bar item shows
+  // its memory reading, and the Dock hears which apps open and quit.
+  const desk = mode === 'hero' ? mount.closest<HTMLElement>('[data-term]') : null;
+  const menuMemory = desk?.querySelector<HTMLElement>('[data-mac-memory]') ?? null;
+  const tell = (name: string, open: boolean) =>
+    desk?.dispatchEvent(new CustomEvent('swab:dock', { detail: { name, open } }));
   root.className = 'swp';
   root.setAttribute('role', 'group');
-  root.setAttribute('aria-label', 'The Swab panel, as an illustration you can try');
+  root.setAttribute('aria-label', t('The Swab panel, as an illustration you can try'));
   root.innerHTML = TEMPLATE;
 
   const ref = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-r="${name}"]`)!;
@@ -206,16 +332,16 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
   };
 
   const targets: Target[] = [
-    { id: 'app-caches', title: 'App caches', detail: '~/Library/Caches, except Apple and iCloud', found: 403 * MB, on: true },
-    { id: 'dev-caches', title: 'Developer caches', detail: 'npm, yarn, bun, uv, pip, Gradle, Cargo, Homebrew', found: 4 * KB, on: true },
-    { id: 'xcode', title: 'Xcode and simulators', detail: 'DerivedData, simulator caches, previews', found: 0, on: true },
+    { id: 'app-caches', title: t('App caches'), detail: t('~/Library/Caches, except Apple and iCloud'), found: 403 * MB, on: true },
+    { id: 'dev-caches', title: t('Developer caches'), detail: 'npm, yarn, bun, uv, pip, Gradle, Cargo, Homebrew', found: 4 * KB, on: true },
+    { id: 'xcode', title: t('Xcode and simulators'), detail: t('DerivedData, simulator caches, previews'), found: 0, on: true },
     { id: 'logs', title: 'Logs', detail: '~/Library/Logs', found: 127 * KB, on: true },
-    { id: 'docker', title: 'Docker', detail: 'Build cache and images no container uses', found: null, on: true, unmeasured: 'not running' },
-    { id: 'old-versions', title: 'Old tool versions', detail: 'Old Codex and cursor-agent releases', found: 0, on: true },
-    { id: 'claude-temp', title: 'Claude Code temp files', detail: 'Closed sessions in /private/tmp', found: 0, on: true },
-    { id: 'tool-downloads', title: 'Models and browsers', detail: 'Hugging Face, Playwright and Puppeteer downloads', found: 0, on: false },
-    { id: 'trash', title: 'Trash', detail: '', found: 0, on: false },
-    { id: 'system-queue', title: 'macOS cleanup queue', detail: '/private/var/dirs_cleaner, needs the admin password', found: null, on: false, unmeasured: 'unknown' },
+    { id: 'docker', title: 'Docker', detail: t('Build cache and images no container uses'), found: null, on: true, unmeasured: t('not running') },
+    { id: 'old-versions', title: t('Old tool versions'), detail: t('Old Codex and cursor-agent releases'), found: 0, on: true },
+    { id: 'claude-temp', title: t('Claude Code temp files'), detail: t('Closed sessions in /private/tmp'), found: 0, on: true },
+    { id: 'tool-downloads', title: t('Models and browsers'), detail: t('Hugging Face, Playwright and Puppeteer downloads'), found: 0, on: false },
+    { id: 'trash', title: t('Trash'), detail: '', found: 0, on: false },
+    { id: 'system-queue', title: t('macOS cleanup queue'), detail: t('/private/var/dirs_cleaner, needs the admin password'), found: null, on: false, unmeasured: t('unknown') },
   ].map((target) => ({ unmeasured: '—', ...target, size: target.found }));
 
   const everyProcess: Process[] = [
@@ -227,7 +353,15 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
   ];
   let processes = everyProcess.map((process) => ({ ...process }));
 
+  // The Mac in the hero has two more apps open, close to their time, so the
+  // Dock shows Swab quitting them.
   const everyApp: OpenApp[] = [
+    ...(mode === 'hero'
+      ? [
+          { name: 'Music', icon: icon('music'), inUse: false, kept: false, unusedFor: 56 * 60 },
+          { name: 'Mail', icon: icon('mail'), inUse: false, kept: false, unusedFor: 53 * 60 },
+        ]
+      : []),
     { name: 'Calculator', icon: icon('calculator'), inUse: false, kept: false, unusedFor: 49 * 60 },
     { name: 'Notes', icon: icon('notes'), inUse: false, kept: true, unusedFor: 22 * 60 },
     { name: 'Preview', icon: icon('preview'), inUse: true, kept: false, unusedFor: 0 },
@@ -256,19 +390,19 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
   const leftFor = (app: OpenApp) => Math.max(0, state.idleMinutes * 60 - app.unusedFor);
 
   function outlook(app: OpenApp): string {
-    if (app.inUse) return 'In use';
-    if (app.kept) return 'Kept open';
-    if (state.idle) return `Quits in ${timeLeft(leftFor(app))}`;
-    if (state.lastWindow) return 'Quits when its last window closes';
+    if (app.inUse) return t('In use');
+    if (app.kept) return t('Kept open');
+    if (state.idle) return t('Quits in %@', timeLeft(leftFor(app)));
+    if (state.lastWindow) return t('Quits when its last window closes');
     return '';
   }
 
   function quitSummary(): string {
-    if (!state.idle && !state.lastWindow) return 'Off';
+    if (!state.idle && !state.lastWindow) return t('Off');
     const counting = apps.filter((app) => !app.inUse && !app.kept);
-    if (!state.idle || counting.length === 0) return 'On';
+    if (!state.idle || counting.length === 0) return t('On');
     const next = counting.reduce((first, app) => (leftFor(app) < leftFor(first) ? app : first));
-    return `${next.name} in ${timeLeft(leftFor(next))}`;
+    return t('%@ in %@', t(next.name), timeLeft(leftFor(next)));
   }
 
   const processValue = (process: Process) =>
@@ -332,6 +466,8 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
   function drawGauges(): void {
     setRing('cpu', cpuUsed(), cpuTint());
     setRing('memory', memoryFraction(), 'green');
+    // In the hero the menu bar item of the Mac shows the same reading.
+    if (menuMemory) menuMemory.textContent = percent(memoryFraction());
     setRing('disk', diskFraction(), diskTint());
     root.querySelectorAll<HTMLElement>('[data-act="metric"]').forEach((tile) => {
       tile.setAttribute('aria-pressed', String(tile.dataset.id === state.metric));
@@ -341,14 +477,14 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     const secondary = ref('d-secondary');
     if (state.metric === 'cpu') {
       ref('d-title').textContent = 'CPU';
-      ref('d-primary').textContent = `User ${percent(state.user)}, system ${percent(state.system)}`;
+      ref('d-primary').textContent = t('User %@, system %@', percent(state.user), percent(state.system));
     } else if (state.metric === 'memory') {
-      ref('d-title').textContent = 'Memory';
-      ref('d-primary').textContent = `${bytes(state.memoryUsed)} of ${bytes(state.memoryTotal)}`;
-      secondary.textContent = `Normal pressure, ${bytes(state.cached)} file cache`;
+      ref('d-title').textContent = t('Memory');
+      ref('d-primary').textContent = t('%@ of %@', bytes(state.memoryUsed), bytes(state.memoryTotal));
+      secondary.textContent = `${t('Normal pressure')}, ${t('%@ file cache', bytes(state.cached))}`;
     } else {
-      ref('d-title').textContent = 'Disk';
-      ref('d-primary').textContent = `${bytes(state.diskFree)} free of ${bytes(state.diskTotal)}`;
+      ref('d-title').textContent = t('Disk');
+      ref('d-primary').textContent = t('%@ free of %@', bytes(state.diskFree), bytes(state.diskTotal));
     }
     spark.toggleAttribute('hidden', state.metric === 'disk');
     secondary.hidden = state.metric !== 'memory';
@@ -375,16 +511,16 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     if (state.confirming) {
       const total = bytes(selectedSize());
       confirm.innerHTML = `
-        <div class="swp-confirm__title">${total} in ${categories(count)}</div>
+        <div class="swp-confirm__title">${t('%@ in %@', total, categories(count))}</div>
         <div class="swp-confirm__list">
           ${selected()
             .map((target) => `<div><span>${target.title}</span><span>${sizeText(target)}</span></div>`)
             .join('')}
         </div>
-        <div class="swp-cap">Apps and tools rebuild these files when they need them. Deleting cannot be undone.</div>
+        <div class="swp-cap">${t('Apps and tools rebuild these files when they need them. Deleting cannot be undone.')}</div>
         <div class="swp-confirm__end">
-          <button class="swp-btn" data-act="cancel">Cancel</button>
-          <button class="swp-btn swp-btn--danger" data-act="delete">Delete ${total}</button>
+          <button class="swp-btn" data-act="cancel">${t('Cancel')}</button>
+          <button class="swp-btn swp-btn--danger" data-act="delete">${t('Delete %@', total)}</button>
         </div>`;
     }
 
@@ -409,10 +545,10 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
           <span class="swp-row__text"><span>${process.name}</span></span>
           ${
             process.asking
-              ? `<button class="swp-btn swp-btn--small" data-act="keep" data-id="${process.name}">Cancel</button>
-                 <button class="swp-btn swp-btn--small swp-btn--danger" data-act="quit" data-id="${process.name}">Quit</button>`
+              ? `<button class="swp-btn swp-btn--small" data-act="keep" data-id="${process.name}">${t('Cancel')}</button>
+                 <button class="swp-btn swp-btn--small swp-btn--danger" data-act="quit" data-id="${process.name}">${t('Quit')}</button>`
               : `<span class="swp-row__value">${processValue(process)}</span>
-                 <button class="swp-x" data-act="ask" data-id="${process.name}" aria-label="Quit ${process.name}">${ICON.quit}</button>`
+                 <button class="swp-x" data-act="ask" data-id="${process.name}" aria-label="${t('Quit %@', process.name)}">${ICON.quit}</button>`
           }
         </div>`,
       )
@@ -438,23 +574,23 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
   function drawApps(): void {
     const list = ref('list-apps');
     if (!state.idle && !state.lastWindow) {
-      list.innerHTML = '<div class="swp-empty">Switch on a rule to see which apps Swab will quit, and when.</div>';
+      list.innerHTML = `<div class="swp-empty">${t('Switch on a rule to see which apps Swab will quit, and when.')}</div>`;
       return;
     }
     if (apps.length === 0) {
-      list.innerHTML = '<div class="swp-empty">No other apps are open.</div>';
+      list.innerHTML = `<div class="swp-empty">${t('No other apps are open.')}</div>`;
       return;
     }
     list.innerHTML = `
-      <div class="swp-list__label">Keep open</div>
+      <div class="swp-list__label">${t('Keep open')}</div>
       <div class="swp-list">
         ${apps
           .map(
             (app) => `
           <div class="swp-row swp-row--tall" data-app="${app.name}">
             ${app.icon}
-            <span class="swp-row__text"><span>${app.name}</span><span class="swp-cap" data-outlook>${outlook(app)}</span></span>
-            <button class="swp-sw swp-sw--mini" role="switch" data-act="kept" data-id="${app.name}" aria-checked="${app.kept}" aria-label="Keep ${app.name} open"><i></i></button>
+            <span class="swp-row__text"><span>${t(app.name)}</span><span class="swp-cap" data-outlook>${outlook(app)}</span></span>
+            <button class="swp-sw swp-sw--mini" role="switch" data-act="kept" data-id="${app.name}" aria-checked="${app.kept}" aria-label="${t('Keep open')}, ${t(app.name)}"><i></i></button>
           </div>`,
           )
           .join('')}
@@ -482,7 +618,7 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     ref('trail-processes').innerHTML =
       state.open === 'processes'
         ? `<span class="swp-seg">
-             <button data-act="sort" data-id="memory" aria-pressed="${state.sort === 'memory'}">Memory</button>
+             <button data-act="sort" data-id="memory" aria-pressed="${state.sort === 'memory'}">${t('Memory')}</button>
              <button data-act="sort" data-id="cpu" aria-pressed="${state.sort === 'cpu'}">CPU</button>
            </span>`
         : top
@@ -492,8 +628,8 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     ref('trail-targets').innerHTML = state.scanning
       ? spinner(true)
       : state.open === 'targets'
-        ? `<button class="swp-icon-btn" data-act="scan" aria-label="Measure again">${ICON.again}</button>`
-        : `${selected().length} of ${targets.length}`;
+        ? `<button class="swp-icon-btn" data-act="scan" aria-label="${t('Measure again')}">${ICON.again}</button>`
+        : t('%@ of %@', selected().length, targets.length);
 
     const step = ref('step');
     step.querySelector('span')!.textContent = stepName(state.idleMinutes);
@@ -541,13 +677,13 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     const total = selectedSize();
     const before = state.diskFree;
     state.confirming = false;
-    state.busy = 'Deleting…';
+    state.busy = t('Deleting…');
     draw();
     await wait(500);
     for (const target of selected()) {
       if (mine !== run) return;
       if (!target.size) continue;
-      state.busy = `Deleting ${target.title}…`;
+      state.busy = t('Deleting %@…', target.title);
       drawActions();
       await wait(650);
       target.size = 0;
@@ -558,8 +694,8 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     state.busy = null;
     state.result =
       bytes(before) === bytes(state.diskFree)
-        ? `Deleted ${bytes(total)}.`
-        : `Deleted ${bytes(total)}. Free disk space went from ${bytes(before)} to ${bytes(state.diskFree)}.`;
+        ? t('Deleted %@.', bytes(total))
+        : t('Deleted %@. Free disk space went from %@ to %@.', bytes(total), bytes(before), bytes(state.diskFree));
     draw();
   }
 
@@ -567,14 +703,14 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     if (state.busy) return;
     const mine = (run += 1);
     const flushed = state.cached;
-    state.busy = 'Flushing the file cache…';
+    state.busy = t('Flushing the file cache…');
     state.result = null;
     drawActions();
     await wait(1500);
     if (mine !== run) return;
     state.cached = 0.2 * GB;
     state.busy = null;
-    state.result = `Flushed ${bytes(flushed - state.cached)} of file cache from memory.`;
+    state.result = t('Flushed %@ of file cache from memory.', bytes(flushed - state.cached));
     drawGauges();
     drawActions();
   }
@@ -582,7 +718,8 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
   function quitProcess(name: string): void {
     const row = root.querySelector<HTMLElement>(`[data-name="${name}"]`);
     processes = processes.filter((process) => process.name !== name);
-    state.result = `Asked ${name} to quit.`;
+    tell(name, false);
+    state.result = t('Asked %@ to quit.', name);
     drawActions();
     row?.classList.add('is-leaving');
     window.setTimeout(
@@ -617,12 +754,17 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
         // Swab quit it. It comes back later, as apps do.
         root.querySelector(`[data-app="${due.name}"]`)?.classList.add('is-leaving');
         apps = apps.filter((app) => app !== due);
+        tell(due.name, false);
         window.setTimeout(() => {
           drawApps();
           drawSections();
         }, 280);
         window.setTimeout(() => {
-          apps = [{ ...due, unusedFor: 0 }, ...apps.filter((app) => app.name !== due.name)];
+          // On the Mac of the hero the day starts over, so the Dock keeps
+          // showing apps that leave.
+          const unusedFor = desk ? (everyApp.find((app) => app.name === due.name)?.unusedFor ?? 0) : 0;
+          apps = [{ ...due, unusedFor }, ...apps.filter((app) => app.name !== due.name)];
+          tell(due.name, true);
           drawApps();
           drawSections();
         }, 14000);
@@ -771,9 +913,51 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
     // The terminal next to it runs three commands in turn. The panel follows:
     // a dry run measures, a cleanup deletes, and a status check shows the CPU.
     let turn = 0;
+    const pointer = ref('cursor');
+
+    // The pointer goes to a control and presses it. It gives up when the
+    // terminal moves on to another command.
+    const press = async (selector: string, mine: number): Promise<boolean> => {
+      const target = root.querySelector<HTMLElement>(selector);
+      if (!target || mine !== turn) return false;
+      const box = target.getBoundingClientRect();
+      const frame = root.getBoundingClientRect();
+      const x = box.left - frame.left + Math.min(box.width * 0.6, box.width - 6);
+      const y = box.top - frame.top + box.height * 0.55;
+      pointer.style.transform = `translate(${x}px, ${y}px)`;
+      pointer.classList.add('is-on');
+      await wait(760);
+      if (mine !== turn) return false;
+      pointer.classList.add('is-down');
+      target.classList.add('is-pressed');
+      await wait(130);
+      pointer.classList.remove('is-down');
+      target.classList.remove('is-pressed');
+      return mine === turn;
+    };
+
+    // A cleanup the way a person runs it: Clean up, then the answer to the
+    // question, as the terminal answers y.
+    const cleanByHand = async (mine: number): Promise<void> => {
+      await wait(700);
+      if (mine !== turn || selectedSize() <= 0) return;
+      if (reducedMotion.matches || !visible) {
+        void clean();
+        return;
+      }
+      if (!(await press('[data-act="clean"]', mine))) return;
+      act('clean', '');
+      await wait(850);
+      if (!(await press('[data-act="delete"]', mine))) return;
+      pointer.classList.remove('is-on');
+      act('delete', '');
+    };
+
     mount.closest('[data-term]')?.addEventListener('swab:tab', (event) => {
       const id = (event as CustomEvent<string>).detail;
       const mine = (turn += 1);
+      pointer.classList.remove('is-on', 'is-down');
+      if (state.confirming) act('cancel', '');
       // A cleanup shows the list the terminal prints. A status check shows the
       // processes.
       state.open = id === 'tab-preview' || id === 'tab-run' ? 'targets' : 'processes';
@@ -783,12 +967,7 @@ export function mountPanel(mount: HTMLElement, mode: Mode): void {
         void scan();
       } else if (id === 'tab-run') {
         act('metric', 'disk');
-        window.setTimeout(
-          () => {
-            if (mine === turn && selectedSize() > 0) void clean();
-          },
-          reducedMotion.matches ? 0 : 2600,
-        );
+        void cleanByHand(mine);
       } else {
         state.result = null;
         drawActions();
