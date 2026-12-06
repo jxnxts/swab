@@ -17,11 +17,17 @@
   --deep: oklch(0.2 0.062 262); /* the one dark section */
   --deep-2: oklch(0.255 0.06 262);
   --term: oklch(0.2 0.03 262); /* terminal windows */
+  --bezel: oklch(0.14 0.012 262); /* the black glass around the Mac's screen */
+  --alu: oklch(0.95 0.006 250); /* the aluminium of the MacBook, light to shade */
+  --alu-2: oklch(0.84 0.011 250);
+  --alu-3: oklch(0.7 0.016 250);
   --on-deep: oklch(0.97 0.008 232);
   --on-deep-2: oklch(0.78 0.03 240);
   --on-deep-line: oklch(0.97 0.008 232 / 0.14);
   --accent: oklch(0.58 0.2 258); /* the blue of the Clean up button */
   --accent-soft: oklch(0.58 0.2 258 / 0.12);
+  /* The gold of a GitHub star. Only the star takes it, and only under the pointer. */
+  --star: oklch(0.8 0.16 82);
 
   /* Space, on a 4px base. */
   --s-1: 4px;
