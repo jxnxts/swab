@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://swab.jonatassoares.com/"><img src="docs/cover.png" alt="Swab the deck. Clean up your Mac from the terminal." width="820"></a>
+<a href="https://swab.jonatas.sh/"><img src="docs/cover.png" alt="Swab the deck. Clean up your Mac from the terminal." width="820"></a>
 
 <br><br>
 
@@ -12,7 +12,7 @@ A menu bar app comes with it, for when you would rather click.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#install)
 
-[**Website**](https://swab.jonatassoares.com/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
+[**Website**](https://swab.jonatas.sh/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
 
 </div>
 

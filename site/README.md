@@ -53,7 +53,7 @@ The marks come from logo.dev by domain, such as `https://img.logo.dev/npmjs.com`
 
 ## Deploy
 
-The production site is at `https://swab.jonatassoares.com/`, served by the Cloudflare Pages project `swab`. Its other address is `https://swab-6zm.pages.dev/`.
+The production site is at `https://swab.jonatas.sh/`, served by the Cloudflare Pages project `swab`. Its other addresses are `https://swab-6zm.pages.dev/` and the earlier `https://swab.jonatassoares.com/`, which serve the same files.
 
 To publish, build and upload `dist`:
 
@@ -64,11 +64,11 @@ npx wrangler pages deploy dist --project-name swab --branch main
 
 Wrangler asks you to log in the first time. `--branch main` makes it the production deployment. Any other branch name gives a preview address and leaves production alone.
 
-The domain is a `CNAME` record at the DNS host of `jonatassoares.com`, from `swab` to `swab-6zm.pages.dev`. `public/_headers` tells Cloudflare to cache the hashed files in `assets/` for a year.
+The domain is a `CNAME` record in the Cloudflare zone of `jonatas.sh`, from `swab` to `swab-6zm.pages.dev`. `public/_headers` tells Cloudflare to cache the hashed files in `assets/` for a year.
 
 `.github/workflows/site.yml` builds the site on every pull request and push that touches it, as a check. Its deploy job targets GitHub Pages and stays off. `public/CNAME` is there for that job.
 
-Link previews need absolute addresses. Production uses `VITE_SITE_URL=https://swab.jonatassoares.com/` in `.env`.
+Link previews need absolute addresses. Production uses `VITE_SITE_URL=https://swab.jonatas.sh/` in `.env`.
 
 ## Images
 

@@ -6,7 +6,7 @@ cask "swab" do
       verified: "github.com/jxnxts/swab/"
   name "Swab"
   desc "Frees disk space and memory from the menu bar and the terminal"
-  homepage "https://swab.jonatassoares.com/"
+  homepage "https://swab.jonatas.sh/"
 
   livecheck do
     url :url
