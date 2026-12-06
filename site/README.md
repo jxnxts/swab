@@ -32,7 +32,9 @@ The whole page is about 445 KB over the wire. The panel screenshot is 119 KB of 
 
 Every claim on the page is in the repository's README or in the output of the `swab` command. The terminal in the hero shows the output from `docs/demo.gif`, which CI records with the real binary, copied character for character. The terminal in the first feature card shows `swab help`.
 
-If a command, a flag or a cleanup category changes, change it here too. `rg -n "autoquit|--dry-run|--json" index.html` finds the places.
+If a command, a flag or a cleanup category changes, change it here too. `rg -n "unused|--dry-run|--json|brew " index.html` finds the places.
+
+The download links point at `releases/latest/download/Swab.dmg`, which GitHub sends to the newest release. They need no change when a version ships.
 
 ## Swap the panel screenshot
 

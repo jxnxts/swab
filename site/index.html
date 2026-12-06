@@ -50,6 +50,9 @@
       <symbol id="i-check" viewBox="0 0 16 16">
         <path d="m3 8.5 3.25 3.25L13 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
+      <symbol id="i-down" viewBox="0 0 16 16">
+        <path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
       <symbol id="i-chev" viewBox="0 0 16 16">
         <path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
@@ -90,8 +93,8 @@
             </p>
             <div class="hero__actions rise" style="--i: 1">
               <a class="btn btn--primary" href="#install">Install with Homebrew</a>
-              <a class="btn btn--secondary" href="https://github.com/jxnxts/swab" rel="noopener">
-                View on GitHub<svg class="i" aria-hidden="true"><use href="#i-out" /></svg>
+              <a class="btn btn--secondary" href="https://github.com/jxnxts/swab/releases/latest/download/Swab.dmg" rel="noopener">
+                Download the app<svg class="i i--down" aria-hidden="true"><use href="#i-down" /></svg>
               </a>
             </div>
           </div>
@@ -248,7 +251,7 @@
                   <code>NO_COLOR</code> is respected.
                 </p>
               </div>
-              <div class="term term--flush" role="img" aria-label="The output of swab help: version 2.0.0 and the commands status, top, clean, purge, autoquit and help.">
+              <div class="term term--flush" role="img" aria-label="The output of swab help: version 2.0.0 and the commands status, top, clean, purge, unused and help.">
                 <div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div class="term__body" aria-hidden="true">
                   <div class="l"><span class="t-ps">$ </span>swab help</div>
@@ -262,7 +265,7 @@
                   <div class="l l--cmd"><span>top</span><span>What is using the most memory or CPU</span></div>
                   <div class="l l--cmd"><span>clean</span><span>Delete caches, logs and other files that get rebuilt</span></div>
                   <div class="l l--cmd"><span>purge</span><span>Flush the file cache from memory</span></div>
-                  <div class="l l--cmd"><span>autoquit</span><span>Quit apps you have stopped using</span></div>
+                  <div class="l l--cmd"><span>unused</span><span>Quit apps you have stopped using</span></div>
                   <div class="l l--cmd"><span>help</span><span>Show the options of one command</span></div>
                 </div>
               </div>
@@ -350,11 +353,11 @@
                       <label><input type="radio" name="idle" value="48h" /><span>48h</span></label>
                     </div>
                   </fieldset>
-                  <p class="cmd"><span class="t-ps">$ </span>swab autoquit after <output data-steps-out>8h</output></p>
+                  <p class="cmd"><span class="t-ps">$ </span>swab unused after <output data-steps-out>8h</output></p>
                 </div>
                 <div class="inset rule">
                   <p class="rule__name">Quit an app when its last window closes</p>
-                  <p class="cmd"><span class="t-ps">$ </span>swab autoquit last-window on</p>
+                  <p class="cmd"><span class="t-ps">$ </span>swab unused last-window on</p>
                 </div>
               </div>
             </article>
@@ -378,21 +381,22 @@
               <div class="card__text">
                 <h3>Installs with Homebrew</h3>
                 <p>
-                  For macOS 14 or later. Homebrew builds from <code>main</code>, so it needs the
-                  Xcode Command Line Tools. The menu bar app is not in the formula.
+                  For macOS 14 or later, on Apple silicon and Intel. The cask installs Swab.app
+                  and the <code>swab</code> command. Or take the disk image and drag Swab to
+                  Applications.
                 </p>
-                <a class="link" href="https://github.com/jxnxts/swab#build-from-source" rel="noopener">
-                  Build the app from source<svg class="i" aria-hidden="true"><use href="#i-out" /></svg>
+                <a class="link" href="https://github.com/jxnxts/swab/releases/latest/download/Swab.dmg" rel="noopener">
+                  Download Swab.dmg<svg class="i i--down" aria-hidden="true"><use href="#i-down" /></svg>
                 </a>
               </div>
               <div class="inset inset--dark brew" data-copy>
                 <pre><code><span class="t-ps">$ </span>brew tap jxnxts/swab https://github.com/jxnxts/swab
-<span class="t-ps">$ </span>brew install --HEAD jxnxts/swab/swab</code></pre>
+<span class="t-ps">$ </span>brew install --cask jxnxts/swab/swab</code></pre>
                 <button
                   class="copy"
                   type="button"
                   data-copy-btn
-                  data-copy-text="brew tap jxnxts/swab https://github.com/jxnxts/swab&#10;brew install --HEAD jxnxts/swab/swab"
+                  data-copy-text="brew tap jxnxts/swab https://github.com/jxnxts/swab&#10;brew install --cask jxnxts/swab/swab"
                 >
                   <span class="copy__icons">
                     <svg class="i i--copy" aria-hidden="true"><use href="#i-copy" /></svg>
@@ -505,6 +509,36 @@
             </details>
             <details class="qa" name="faq">
               <summary>
+                <h3>macOS says it cannot verify Swab. What now?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                Swab.app is not notarized by Apple yet, so macOS stops it the first time. Open Swab
+                once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. You
+                do this once.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Can I install only the command?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                Yes. Tap the repository, then run <code>brew install jxnxts/swab/swab</code>, without
+                <code>--cask</code>. Homebrew builds the command on your Mac, so it needs the Xcode
+                Command Line Tools, and macOS has nothing to verify.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
                 <h3>Does a purge make my Mac faster?</h3>
                 <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
               </summary>
@@ -603,6 +637,7 @@
           </p>
           <nav class="footer__links" aria-label="Project">
             <a href="https://github.com/jxnxts/swab" rel="noopener">GitHub</a>
+            <a href="https://github.com/jxnxts/swab/releases" rel="noopener">Releases</a>
             <a href="https://github.com/jxnxts/swab/issues" rel="noopener">Issues</a>
             <a href="https://github.com/jxnxts/swab/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
             <a href="https://github.com/jxnxts/swab/blob/main/LICENSE" rel="noopener">License</a>

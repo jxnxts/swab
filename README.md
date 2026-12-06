@@ -51,10 +51,36 @@ Swab needs macOS 14 (Sonoma) or later.
 
 ```sh
 brew tap jxnxts/swab https://github.com/jxnxts/swab
-brew install --HEAD jxnxts/swab/swab
+brew install --cask jxnxts/swab/swab
 ```
 
-This installs the `swab` command. There is no tagged release yet, so Homebrew builds it from `main`, and for that it needs the Xcode Command Line Tools. The menu bar app is not in the formula. To get it, build from source.
+This installs Swab.app and the `swab` command, for Apple silicon and Intel.
+
+To install only the command, leave out `--cask`:
+
+```sh
+brew tap jxnxts/swab https://github.com/jxnxts/swab
+brew install jxnxts/swab/swab
+```
+
+Homebrew builds the command on your Mac, and for that it needs the Xcode Command Line Tools. Add `--HEAD` to build from `develop`, which has what the next release will have. Install the cask or the formula, not both, because both put `swab` in your PATH.
+
+### Download
+
+[Download Swab.dmg](https://github.com/jxnxts/swab/releases/latest/download/Swab.dmg), open it and drag Swab to Applications. Older versions are on the [releases page](https://github.com/jxnxts/swab/releases).
+
+The `swab` command is inside the app. To put it in your PATH:
+
+```sh
+sudo mkdir -p /usr/local/bin
+sudo ln -sf /Applications/Swab.app/Contents/Helpers/swab /usr/local/bin/swab
+```
+
+### The first time you open it
+
+Swab.app is not notarized by Apple yet, so macOS stops it the first time and says it could not verify the app. Open Swab once, then go to System Settings > Privacy & Security and choose Open Anyway. You do this once. If macOS stops the `swab` command from the cask or the disk image, allow it in the same place.
+
+The formula has no such step, because it builds the command on your Mac.
 
 ### Build from source
 
