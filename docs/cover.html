@@ -1,24 +1,163 @@
 <!doctype html>
-<!-- The source of cover.png. Render it at 1280x640:
-     google-chrome --headless --hide-scrollbars --window-size=1280,640 --screenshot=cover.png cover.html -->
-<html><head><meta charset="utf-8">
-<style>
-  html, body { margin: 0; }
-  body {
-    width: 1280px; height: 640px; background: #0c1424; color: #f4f6fa;
-    font-family: Inter, sans-serif; display: flex; align-items: center;
-  }
-  .row { display: flex; align-items: center; gap: 56px; padding: 0 112px; }
-  img { width: 288px; height: 288px; flex: none; margin-left: -28px; }
-  h1 { margin: 0; font-size: 128px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
-  p { margin: 24px 0 0; font-size: 38px; line-height: 1.3; color: #a9b4c8; font-weight: 400; letter-spacing: -0.01em; white-space: nowrap; }
-</style></head>
-<body>
-  <div class="row">
-    <img src="icon.png" alt="">
-    <div>
-      <h1>Swab</h1>
-      <p>Clean up your Mac from the terminal.</p>
+<!-- The source of cover.png and of site/public/og.png. It borrows the fonts,
+     the horizon and the stickers from site/, so run `npm install` there first.
+     Then serve the repository root and render this page at 1280x640:
+
+       python3 -m http.server 4321
+       google-chrome --headless --hide-scrollbars --window-size=1280,640 \
+         --screenshot=docs/cover.png http://localhost:4321/docs/cover.html
+       cp docs/cover.png site/public/og.png
+
+     The look follows site/DESIGN.md. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Instrument Sans';
+        font-style: normal;
+        font-weight: 400 700;
+        font-stretch: 75% 100%;
+        src: url('../site/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2')
+          format('woff2-variations');
+      }
+
+      @font-face {
+        font-family: 'Instrument Sans';
+        font-style: italic;
+        font-weight: 400 700;
+        font-stretch: 75% 100%;
+        src: url('../site/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-italic.woff2')
+          format('woff2-variations');
+      }
+
+      @font-face {
+        font-family: 'DM Mono';
+        font-weight: 400;
+        src: url('../site/node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2') format('woff2');
+      }
+
+      :root {
+        --ink: oklch(0.21 0.055 262);
+        --ink-2: oklch(0.36 0.045 258);
+        --term: oklch(0.2 0.03 262);
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        position: relative;
+        width: 1280px;
+        height: 640px;
+        overflow: hidden;
+        background: oklch(0.86 0.05 218);
+        color: var(--ink);
+        font-family: 'Instrument Sans', sans-serif;
+      }
+
+      .ground {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 62%;
+      }
+
+      .copy {
+        position: absolute;
+        top: 104px;
+        left: 96px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .brand img {
+        width: 48px;
+        height: 48px;
+      }
+
+      h1 {
+        margin: 40px 0 0;
+        font-size: 166px;
+        font-weight: 600;
+        font-stretch: 82%;
+        letter-spacing: -0.035em;
+        line-height: 0.92;
+        white-space: nowrap;
+      }
+
+      h1 em {
+        font-weight: 500;
+      }
+
+      .lead {
+        margin: 30px 0 0;
+        font-size: 36px;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--ink-2);
+      }
+
+      .cmd {
+        display: inline-block;
+        margin-top: 36px;
+        padding: 14px 24px;
+        border-radius: 999px;
+        background: var(--term);
+        color: oklch(0.93 0.01 240);
+        font-family: 'DM Mono', monospace;
+        font-size: 24px;
+        line-height: 32px;
+        box-shadow:
+          0 10px 20px -10px oklch(0.21 0.055 262 / 0.3),
+          0 30px 60px -28px oklch(0.21 0.055 262 / 0.45);
+      }
+
+      .cmd span {
+        color: oklch(0.7 0.03 240);
+      }
+
+      .mop {
+        position: absolute;
+        right: 30px;
+        bottom: -40px;
+        width: 470px;
+        height: auto;
+        rotate: 5deg;
+        filter: drop-shadow(0 26px 28px oklch(0.21 0.055 262 / 0.26));
+      }
+
+      .sponge {
+        position: absolute;
+        top: 46px;
+        right: 388px;
+        width: 150px;
+        height: auto;
+        rotate: -14deg;
+        filter: drop-shadow(0 14px 16px oklch(0.21 0.055 262 / 0.2));
+      }
+    </style>
+  </head>
+  <body>
+    <img class="ground" src="../site/src/assets/horizon-1880.webp" alt="" />
+    <div class="copy">
+      <div class="brand"><img src="icon.png" alt="" />Swab</div>
+      <h1>Swab the <em>deck.</em></h1>
+      <p class="lead">Clean up your Mac from the terminal.</p>
+      <div class="cmd"><span>$ </span>swab clean --dry-run</div>
     </div>
-  </div>
-</body></html>
+    <img class="sponge" src="../site/src/assets/stickers/sponge-720.webp" alt="" />
+    <img class="mop" src="../site/src/assets/stickers/mop-720.webp" alt="" />
+  </body>
+</html>
