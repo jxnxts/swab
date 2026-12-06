@@ -36,6 +36,7 @@
       href="./node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2"
     />
     <link rel="stylesheet" href="./src/styles/main.css" />
+    <link rel="stylesheet" href="./src/styles/panel.css" />
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
@@ -53,6 +54,9 @@
       <symbol id="i-down" viewBox="0 0 16 16">
         <path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
+      <symbol id="i-github" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+      </symbol>
       <symbol id="i-chev" viewBox="0 0 16 16">
         <path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
@@ -69,8 +73,8 @@
           <a href="#features">Features</a>
           <a href="#safety">Safety</a>
           <a href="#faq">Questions</a>
-          <a href="https://github.com/jxnxts/swab" rel="noopener">
-            GitHub<svg class="i" aria-hidden="true"><use href="#i-out" /></svg>
+          <a class="nav__icon" href="https://github.com/jxnxts/swab" rel="noopener" aria-label="Swab on GitHub">
+            <svg class="i" aria-hidden="true"><use href="#i-github" /></svg>
           </a>
         </nav>
         <a class="btn btn--primary btn--nav" href="#install">Install with Homebrew</a>
@@ -88,8 +92,8 @@
               <span class="word" style="--i: 2"><span><em>deck.</em></span></span>
             </h1>
             <p class="hero__lead rise" style="--i: 0">
-              Swab is a command for macOS. It frees disk space and memory, and quits the apps you
-              left open.
+              Swab is an open source command and menu bar app for macOS. It frees disk space and
+              memory, and quits the apps you left open.
             </p>
             <div class="hero__actions rise" style="--i: 1">
               <a class="btn btn--primary" href="#install">Install with Homebrew</a>
@@ -190,15 +194,7 @@
                 </div>
               </div>
 
-              <img
-                class="stage__panel"
-                src="./src/generated/panel.png"
-                width="__PANEL_WIDTH__"
-                height="__PANEL_HEIGHT__"
-                alt="The Swab panel, open from the menu bar."
-                loading="lazy"
-                decoding="async"
-              />
+              <div class="stage__panel" data-panel="hero"></div>
             </div>
             </div>
           </div>
@@ -208,20 +204,20 @@
       <section class="statement" aria-label="Why Swab" data-sweep>
         <div class="statement__pin">
           <div class="clutter" aria-hidden="true">
-              <span class="chip" style="--x: 5; --y: 11; --r: -6; --d: 0.9"><span class="chip__in">DerivedData</span></span>
-              <span class="chip" style="--x: 23; --y: 17; --r: 4; --d: 1.25"><span class="chip__in">npm</span></span>
+              <span class="chip" style="--x: 5; --y: 11; --r: -6; --d: 0.9"><span class="chip__in"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />DerivedData</span></span>
+              <span class="chip" style="--x: 23; --y: 17; --r: 4; --d: 1.25"><span class="chip__in"><img class="lg" src="https://img.logo.dev/npmjs.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />npm</span></span>
               <span class="chip chip--wide" style="--x: 37; --y: 9; --r: -3; --d: 0.7"><span class="chip__in">~/Library/Caches</span></span>
-              <span class="chip" style="--x: 60; --y: 17; --r: 7; --d: 1.1"><span class="chip__in">Gradle</span></span>
-              <span class="chip" style="--x: 71; --y: 9; --r: -5; --d: 0.8"><span class="chip__in">simulator caches</span></span>
-              <span class="chip chip--wide" style="--x: 90; --y: 16; --r: 5; --d: 1.3"><span class="chip__in">yarn</span></span>
-              <span class="chip" style="--x: 4; --y: 83; --r: 5; --d: 1.1"><span class="chip__in">Homebrew</span></span>
+              <span class="chip" style="--x: 60; --y: 17; --r: 7; --d: 1.1"><span class="chip__in"><img class="lg" src="https://img.logo.dev/gradle.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Gradle</span></span>
+              <span class="chip" style="--x: 71; --y: 9; --r: -5; --d: 0.8"><span class="chip__in"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />simulator caches</span></span>
+              <span class="chip chip--wide" style="--x: 90; --y: 16; --r: 5; --d: 1.3"><span class="chip__in"><img class="lg" src="https://img.logo.dev/yarnpkg.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />yarn</span></span>
+              <span class="chip" style="--x: 4; --y: 83; --r: 5; --d: 1.1"><span class="chip__in"><img class="lg" src="https://img.logo.dev/brew.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Homebrew</span></span>
               <span class="chip chip--wide" style="--x: 19; --y: 90; --r: -4; --d: 0.75"><span class="chip__in">~/Library/Logs</span></span>
-              <span class="chip" style="--x: 40; --y: 82; --r: 6; --d: 1.2"><span class="chip__in">Cargo</span></span>
-              <span class="chip" style="--x: 53; --y: 90; --r: -3; --d: 0.85"><span class="chip__in">Docker build cache</span></span>
-              <span class="chip" style="--x: 73; --y: 81; --r: -7; --d: 1.3"><span class="chip__in">pip</span></span>
-              <span class="chip chip--wide" style="--x: 81; --y: 89; --r: 4; --d: 0.9"><span class="chip__in">old Codex releases</span></span>
-              <span class="chip chip--xl" style="--x: 2; --y: 46; --r: -8; --d: 1.0"><span class="chip__in">bun</span></span>
-              <span class="chip chip--xl" style="--x: 95; --y: 53; --r: 6; --d: 1.15"><span class="chip__in">uv</span></span>
+              <span class="chip" style="--x: 40; --y: 82; --r: 6; --d: 1.2"><span class="chip__in"><img class="lg" src="https://img.logo.dev/crates.io?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Cargo</span></span>
+              <span class="chip" style="--x: 53; --y: 90; --r: -3; --d: 0.85"><span class="chip__in"><img class="lg" src="https://img.logo.dev/docker.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Docker build cache</span></span>
+              <span class="chip" style="--x: 73; --y: 81; --r: -7; --d: 1.3"><span class="chip__in"><img class="lg" src="https://img.logo.dev/pypi.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />pip</span></span>
+              <span class="chip chip--wide" style="--x: 81; --y: 89; --r: 4; --d: 0.9"><span class="chip__in"><img class="lg" src="https://img.logo.dev/openai.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />old Codex releases</span></span>
+              <span class="chip chip--xl" style="--x: 2; --y: 46; --r: -8; --d: 1.0"><span class="chip__in"><img class="lg" src="https://img.logo.dev/bun.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />bun</span></span>
+              <span class="chip chip--xl" style="--x: 95; --y: 53; --r: 6; --d: 1.15"><span class="chip__in"><img class="lg" src="https://img.logo.dev/astral.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />uv</span></span>
             <span class="sweep" data-sweep-band></span>
             <img class="sweep-sponge" src="./src/assets/stickers/sponge-720.webp" width="720" height="720" alt="" loading="lazy" decoding="async" data-sweep-sponge />
           </div>
@@ -248,7 +244,7 @@
                 <h3>Runs in your terminal</h3>
                 <p>
                   Color and progress lines show only in a terminal. A pipe gets plain text, and
-                  <code>NO_COLOR</code> is respected.
+                  Swab respects <code>NO_COLOR</code>.
                 </p>
               </div>
               <div class="term term--flush" role="img" aria-label="The output of swab help: version 2.0.0 and the commands status, top, clean, purge, unused and help.">
@@ -276,23 +272,27 @@
                 <h3>Opens from the menu bar</h3>
                 <p>
                   Swab.app shows the same numbers as <code>swab status</code>, with a chart of the
-                  last few minutes. Clean up or free memory with a click.
+                  last minute. Clean up or free memory with a click. This one works. Try it.
                 </p>
               </div>
-              <div class="frame" data-tilt>
+              <div class="frame">
                 <picture>
                   <source type="image/avif" srcset="./src/assets/horizon-1000.avif" />
                   <img class="frame__ground" src="./src/assets/horizon-1000.webp" width="1000" height="517" alt="" loading="lazy" decoding="async" />
                 </picture>
-                <img
-                  class="frame__panel"
-                  src="./src/generated/panel.png"
-                  width="__PANEL_WIDTH__"
-                  height="__PANEL_HEIGHT__"
-                  alt="The Swab panel, open from the menu bar."
-                  loading="lazy"
-                  decoding="async"
-                />
+                <!-- The screenshot is what a page without its script shows. The script
+                     puts the working panel in its place. -->
+                <div class="frame__panel" data-panel="demo">
+                  <img
+                    class="frame__shot"
+                    src="./src/generated/panel.png"
+                    width="__PANEL_WIDTH__"
+                    height="__PANEL_HEIGHT__"
+                    alt="The Swab panel, open from the menu bar."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </div>
             </article>
 
@@ -310,18 +310,18 @@
                   <h4>Cleaned by default</h4>
                   <ul>
                     <li>app-caches</li>
-                    <li>dev-caches</li>
-                    <li>xcode</li>
+                    <li>dev-caches<span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/npmjs.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/yarnpkg.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/bun.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/astral.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/pypi.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/gradle.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/crates.io?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/brew.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /></span></li>
+                    <li>xcode<span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /></span></li>
                     <li>logs</li>
-                    <li>docker</li>
-                    <li>old-versions</li>
-                    <li>claude-temp</li>
+                    <li>docker<span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/docker.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /></span></li>
+                    <li>old-versions<span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/openai.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/cursor.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /></span></li>
+                    <li>claude-temp<span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/claude.ai?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /></span></li>
                   </ul>
                 </div>
                 <div>
                   <h4>Only when you name them</h4>
                   <ul>
-                    <li>tool-downloads</li>
+                    <li>tool-downloads<span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/huggingface.co?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/playwright.dev?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=32&amp;format=png&amp;fallback=404" width="16" height="16" alt="" loading="lazy" decoding="async" data-logo /></span></li>
                     <li>trash</li>
                     <li>system-queue</li>
                   </ul>
@@ -411,8 +411,9 @@
               <div class="card__text">
                 <h3>Ships under MIT</h3>
                 <p>
-                  Written from scratch in Swift, with ideas from Stats, PureMac and MagicQuit. Bug
-                  reports and pull requests are welcome.
+                  The command and the app are in one repository, written from scratch in Swift
+                  with ideas from Stats, PureMac and MagicQuit. Bug reports and pull requests are
+                  welcome.
                 </p>
               </div>
               <img class="card__art card__art--box" src="./src/assets/stickers/box-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" />
@@ -460,13 +461,16 @@
           <div class="facts" data-wave>
             <div class="fact">
               <h3>Asks before it deletes</h3>
-              <p><code>swab clean</code> prints a table with the sizes and asks once.</p>
+              <p>
+                <code>swab clean</code> prints a table with the sizes and asks once. What it deletes
+                does not go to the Trash.
+              </p>
             </div>
             <div class="fact">
               <h3>Removes what gets rebuilt</h3>
               <p>
                 The default categories hold files that tools rebuild or download again. The cost is
-                time: the next Xcode build starts from zero.
+                time. The next Xcode build starts from zero.
               </p>
             </div>
             <div class="fact">
@@ -503,6 +507,51 @@
                 Two things need root: <code>swab purge</code>, because the <code>purge</code> tool in
                 macOS does, and the <code>system-queue</code> category, because only root can read
                 that folder. Nothing else asks.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Can I undo a cleanup?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                No. Swab deletes the files and does not move them to the Trash. The default
+                categories hold files that apps and tools rebuild, and
+                <code>swab clean --dry-run</code> lists them without deleting any.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>How much space does a cleanup free?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                It depends on the Mac. <code>swab clean --dry-run</code> measures yours and deletes
+                nothing. The dry run at the top of this page is real output, recorded on a build
+                machine, and it found 403 MB.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Does Swab uninstall apps or delete <code>node_modules</code>?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                No. Swab does not uninstall apps, and it does not look inside your projects. It
+                cleans the folders of its catalog, such as the npm cache in your home folder, and
+                leaves the <code>node_modules</code> of a project alone.
               </p>
                 </div>
               </div>
@@ -553,15 +602,16 @@
             </details>
             <details class="qa" name="faq">
               <summary>
-                <h3>Why is an idle app still open?</h3>
+                <h3>Why is an unused app still open?</h3>
                 <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
               </summary>
               <div class="qa__body">
                 <div class="qa__in">
               <p>
                 Swab.app does the quitting, so it has to be running in the menu bar. The app in
-                front never counts as idle. An app with unsaved changes asks you to save, and stays
-                open until you answer.
+                front never counts as unused. An app with unsaved changes asks you to save, and stays
+                open until you answer. The last-window rule counts windows, and macOS asks you to
+                allow that under Privacy &amp; Security, Accessibility.
               </p>
                 </div>
               </div>
@@ -633,7 +683,7 @@
         <div class="footer">
           <p class="footer__brand">
             <img src="./src/assets/icon-256.webp" width="24" height="24" alt="" loading="lazy" />
-            MIT. Copyright (c) 2026 Jonatas Soares.
+            Made by jonatas.sh. MIT, copyright (c) 2026 Jonatas Soares.
           </p>
           <nav class="footer__links" aria-label="Project">
             <a href="https://github.com/jxnxts/swab" rel="noopener">GitHub</a>

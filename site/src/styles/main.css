@@ -389,9 +389,33 @@ output {
     background-size var(--d-base) var(--ease-out);
 }
 
+/* The GitHub mark stands for the word. Its link has a name for screen readers. */
+.nav__links .nav__icon {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-inline: -8px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  transition:
+    color var(--d-fast) var(--ease-out),
+    scale var(--d-press) var(--ease-out);
+}
+
+.nav__icon .i {
+  width: 20px;
+  height: 20px;
+}
+
+.nav__icon:active {
+  scale: 0.96;
+}
+
 @media (min-width: 860px) {
   .nav__links {
     display: flex;
+    align-items: center;
   }
 }
 
@@ -617,14 +641,22 @@ output {
 .stage__panel {
   display: none;
   flex: none;
-  height: auto;
-  border-radius: 14px;
-  box-shadow: var(--shadow-3);
 }
 
 @media (min-width: 1024px) {
   .stage {
     padding-inline: var(--s-6);
+  }
+
+  /* The panel reads the height of this row to decide how tall it may be. */
+  .stage__windows {
+    container: stage / size;
+  }
+
+  /* The terminal always runs off the bottom edge of the stage, however tall
+     the stage is. The extra covers the distance it travels on scroll. */
+  .term--window {
+    min-height: calc(100cqh + 32px);
   }
 
   .stage__panel {
@@ -774,7 +806,9 @@ output {
 }
 
 .chip__in {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   padding: 7px 14px;
   border-radius: var(--r-pill);
   background: var(--mist);
@@ -789,6 +823,18 @@ output {
   transition:
     opacity 260ms var(--ease-out),
     scale 260ms var(--ease-out);
+}
+
+/* Marks of the tools named on the page, served by logo.dev. */
+.lg {
+  flex: none;
+  border-radius: 28%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px oklch(0.21 0.055 262 / 0.08);
+}
+
+.chip__in .lg {
+  margin-left: -4px;
 }
 
 .chip.is-on .chip__in {
@@ -1119,16 +1165,27 @@ a.card .link {
   overflow: hidden;
   background: var(--sea);
   isolation: isolate;
-  perspective: 900px;
+  /* The panel inside measures itself against this box. */
+  container-type: inline-size;
 }
 
+/* The slot is as tall as the panel gets, so the card holds still while the
+   sections of the panel open and close. On a narrow card the panel keeps its
+   proportions and every length in it shrinks together. */
 .frame__panel {
+  --u: min(1px, 100cqw / 350);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-height: calc(var(--u) * 640);
+}
+
+.frame__shot {
   width: min(100%, 350px);
   height: auto;
-  align-self: flex-start;
   border-radius: 14px;
   box-shadow: var(--shadow-3);
-  transition: transform 500ms var(--ease-out);
 }
 
 .cats {
@@ -1153,6 +1210,30 @@ a.card .link {
 .cats h4 {
   margin-bottom: var(--s-2);
   color: var(--ink-2);
+}
+
+.cats li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+
+/* The marks overlap like a stack of cards and spread under the pointer. */
+.marks {
+  display: flex;
+  padding-left: 8px;
+}
+
+.marks .lg {
+  margin-left: -8px;
+  transition: margin-left var(--d-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cats li:hover .marks .lg {
+    margin-left: -3px;
+  }
 }
 
 .rules {
@@ -1942,5 +2023,12 @@ a.card .link {
 @media print {
   .nav {
     position: static;
+  }
+}
+
+/* On a phone the two lists of categories stack, so the marks have room. */
+@media (max-width: 519px) {
+  .cats {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

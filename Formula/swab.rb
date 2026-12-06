@@ -1,6 +1,6 @@
 class Swab < Formula
   desc "Clean up a Mac from the terminal: free disk space, memory and idle apps"
-  homepage "https://swab.jonatassoares.com/"
+  homepage "https://swab.jonatas.sh/"
   url "https://github.com/jxnxts/swab.git", tag: "v2.0.0"
   license "MIT"
   head "https://github.com/jxnxts/swab.git", branch: "develop"

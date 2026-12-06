@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://swab.jonatassoares.com/"><img src="docs/cover.png" alt="Swab the deck. Clean up your Mac from the terminal." width="820"></a>
+<a href="https://swab.jonatas.sh/"><img src="docs/cover.png" alt="Swab the deck. Clean up your Mac from the terminal." width="820"></a>
 
 <br><br>
 
@@ -12,7 +12,7 @@ A menu bar app comes with it, for when you would rather click.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#install)
 
-[**Website**](https://swab.jonatassoares.com/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
+[**Website**](https://swab.jonatas.sh/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
 
 </div>
 
@@ -206,6 +206,14 @@ The rules are in [`Safety.swift`](Sources/SwabCore/Safety.swift), and the tests 
 ### Will I lose anything by cleaning?
 
 Nothing you made. The default categories hold files that apps and tools rebuild or download again. The cost is time. The next Xcode build starts from zero, and the next `npm install` downloads its packages again. The categories that are off by default cost more to get back. Models and browsers are large downloads, and the Trash is gone for good.
+
+### Can I undo a cleanup?
+
+No. Swab deletes the files and does not move them to the Trash. Run `swab clean --dry-run` first. It lists what a cleanup would delete and deletes nothing.
+
+### Does Swab uninstall apps or delete `node_modules`?
+
+No. Swab does not uninstall apps, and it does not look inside your projects. It cleans the folders of its catalog, such as the npm cache in your home folder, and leaves the `node_modules` of a project alone.
 
 ### Why does Swab ask for my password?
 

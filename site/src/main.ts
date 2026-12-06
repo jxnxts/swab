@@ -1,5 +1,6 @@
 import { animate, inView, scroll } from 'motion';
 import { animate as animateMini } from 'motion/mini';
+import { mountPanel } from './panel';
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -100,6 +101,7 @@ function setUpTabs(root: HTMLElement): void {
       panel.hidden = !active;
     });
     selected = tab;
+    root.dispatchEvent(new CustomEvent('swab:tab', { detail: tab.id }));
     place(from);
     const panel = panelOf(tab);
     if (panel) replay(panel);
@@ -220,20 +222,21 @@ function setUpNav(nav: HTMLElement): void {
   });
 }
 
-// Depth in the hero: the horizon, the terminal, the panel and the sponge each
-// move a different distance for the same scroll.
+// Depth in the hero: the horizon, the windows and the sponge each move a
+// different distance for the same scroll. The terminal and the panel move
+// together, in pixels, so their top edges stay on one line.
 function setUpHero(wrap: HTMLElement): void {
   if (reducedMotion.matches) return;
   const offset = ['start end', 'end start'] as const;
-  const layers: [string, number, number][] = [
-    ['.stage__ground', -5, 5],
-    ['.term--window', 2.5, -2.5],
-    ['.stage__panel', 7, -7],
+  const layers: [string, string, string][] = [
+    ['.stage__ground', '-5%', '5%'],
+    ['.term--window', '14px', '-14px'],
+    ['.stage__panel', '14px', '-14px'],
   ];
   layers.forEach(([selector, from, to]) => {
     const layer = wrap.querySelector<HTMLElement>(selector);
     if (!layer) return;
-    scroll(animate(layer, { transform: [`translateY(${from}%)`, `translateY(${to}%)`] }, { ease: 'linear' }), {
+    scroll(animate(layer, { transform: [`translateY(${from})`, `translateY(${to})`] }, { ease: 'linear' }), {
       target: wrap,
       offset: [...offset],
     });
@@ -437,25 +440,6 @@ function setUpSpotlight(grid: HTMLElement): void {
   });
 }
 
-// The panel screenshot leans a few degrees toward the pointer.
-function setUpTilt(frame: HTMLElement): void {
-  const panel = frame.querySelector<HTMLElement>('.frame__panel');
-  if (!panel || !finePointer.matches || reducedMotion.matches) return;
-  const MAX = 5;
-
-  frame.addEventListener('pointermove', (event) => {
-    const rect = frame.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    panel.style.transitionDuration = '120ms';
-    panel.style.transform = `rotateX(${-y * MAX}deg) rotateY(${x * MAX}deg) translateZ(8px)`;
-  });
-  frame.addEventListener('pointerleave', () => {
-    panel.style.transitionDuration = '';
-    panel.style.transform = '';
-  });
-}
-
 function setUpSteps(group: HTMLElement): void {
   const output = group.closest('.rule')?.querySelector<HTMLOutputElement>('[data-steps-out]');
   if (!output) return;
@@ -578,6 +562,17 @@ function setUpFaq(list: HTMLElement): void {
 }
 
 document.querySelectorAll<HTMLElement>('[data-nav]').forEach(setUpNav);
+// A mark that fails to load leaves its name to speak for itself.
+document.querySelectorAll<HTMLImageElement>('[data-logo]').forEach((image) => {
+  const drop = () => image.remove();
+  if (image.complete && image.naturalWidth === 0 && image.currentSrc) drop();
+  else image.addEventListener('error', drop);
+});
+
+// The panels go in first, so the one in the hero hears the tabs from the start.
+document.querySelectorAll<HTMLElement>('[data-panel]').forEach((mount) => {
+  mountPanel(mount, mount.dataset.panel === 'hero' ? 'hero' : 'demo');
+});
 document.querySelectorAll<HTMLElement>('[data-term]').forEach(setUpTabs);
 document.querySelectorAll<HTMLElement>('[data-hero]').forEach(setUpHero);
 document.querySelectorAll<HTMLElement>('[data-float]').forEach(setUpFloat);
@@ -585,7 +580,6 @@ document.querySelectorAll<HTMLElement>('[data-sweep]').forEach(setUpStatement);
 document.querySelectorAll<HTMLElement>('[data-split]').forEach(setUpSplit);
 setUpReveals();
 document.querySelectorAll<HTMLElement>('.bento').forEach(setUpSpotlight);
-document.querySelectorAll<HTMLElement>('[data-tilt]').forEach(setUpTilt);
 document.querySelectorAll<HTMLElement>('[data-steps]').forEach(setUpSteps);
 document.querySelectorAll<HTMLElement>('[data-copy]').forEach(setUpCopy);
 document.querySelectorAll<HTMLElement>('[data-faq]').forEach(setUpFaq);
