@@ -33,7 +33,7 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="./node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"
+      href="./node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2"
     />
     <link rel="stylesheet" href="./src/styles/main.css" />
     <script type="module" src="./src/main.ts"></script>
@@ -50,9 +50,12 @@
       <symbol id="i-check" viewBox="0 0 16 16">
         <path d="m3 8.5 3.25 3.25L13 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
+      <symbol id="i-chev" viewBox="0 0 16 16">
+        <path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
     </svg>
 
-    <header class="nav">
+    <header class="nav" data-nav>
       <div class="wrap nav__row">
         <a class="skip" href="#main">Skip to content</a>
         <a class="brand" href="#top">
@@ -76,9 +79,10 @@
         <div class="wrap hero__inner">
           <div class="hero__copy">
             <h1 class="hero__title" id="hero-title">
-              <span class="word"><span>Swab</span></span>
-              <span class="word"><span>the</span></span>
-              <span class="word"><span>deck.</span></span>
+              <span class="word" style="--i: 0"><span>Swab</span></span>
+              <img class="stk stk--pop" src="./src/assets/stickers/mop-256.webp" width="256" height="256" alt="" decoding="async" />
+              <span class="word" style="--i: 1"><span>the</span></span>
+              <span class="word" style="--i: 2"><span><em>deck.</em></span></span>
             </h1>
             <p class="hero__lead rise" style="--i: 0">
               Swab is a command for macOS. It frees disk space and memory, and quits the apps you
@@ -92,7 +96,9 @@
             </div>
           </div>
 
-          <div class="stage" data-term>
+          <div class="stage-wrap" data-hero>
+            <img class="float float--sponge" src="./src/assets/stickers/sponge-720.webp" width="720" height="720" alt="" decoding="async" data-float />
+            <div class="stage" data-term>
             <picture>
               <source
                 type="image/avif"
@@ -114,13 +120,13 @@
             <div class="tabs" role="tablist" aria-label="Commands recorded in a terminal">
               <span class="tabs__ind" data-tab-ind aria-hidden="true"></span>
               <button class="tab" role="tab" id="tab-preview" aria-controls="screen-preview" aria-selected="true">
-                Preview a cleanup
+                Preview<span class="tab__more"> a cleanup</span>
               </button>
               <button class="tab" role="tab" id="tab-run" aria-controls="screen-run" aria-selected="false" tabindex="-1">
-                Run the cleanup
+                Run<span class="tab__more"> the cleanup</span>
               </button>
               <button class="tab" role="tab" id="tab-check" aria-controls="screen-check" aria-selected="false" tabindex="-1">
-                Check the Mac
+                Check<span class="tab__more"> the Mac</span>
               </button>
             </div>
 
@@ -191,28 +197,50 @@
                 decoding="async"
               />
             </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="statement" aria-label="Why Swab">
-        <div class="wrap">
-          <p class="statement__text" data-words>
-            A Mac used for development fills up on its own. Xcode leaves DerivedData behind, every
-            package manager keeps a cache, and the app you opened on Monday still holds memory on
-            Friday. All of it can go.
-          </p>
+      <section class="statement" aria-label="Why Swab" data-sweep>
+        <div class="statement__pin">
+          <div class="clutter" aria-hidden="true">
+              <span class="chip" style="--x: 5; --y: 11; --r: -6; --d: 0.9"><span class="chip__in">DerivedData</span></span>
+              <span class="chip" style="--x: 23; --y: 17; --r: 4; --d: 1.25"><span class="chip__in">npm</span></span>
+              <span class="chip chip--wide" style="--x: 37; --y: 9; --r: -3; --d: 0.7"><span class="chip__in">~/Library/Caches</span></span>
+              <span class="chip" style="--x: 60; --y: 17; --r: 7; --d: 1.1"><span class="chip__in">Gradle</span></span>
+              <span class="chip" style="--x: 71; --y: 9; --r: -5; --d: 0.8"><span class="chip__in">simulator caches</span></span>
+              <span class="chip chip--wide" style="--x: 90; --y: 16; --r: 5; --d: 1.3"><span class="chip__in">yarn</span></span>
+              <span class="chip" style="--x: 4; --y: 83; --r: 5; --d: 1.1"><span class="chip__in">Homebrew</span></span>
+              <span class="chip chip--wide" style="--x: 19; --y: 90; --r: -4; --d: 0.75"><span class="chip__in">~/Library/Logs</span></span>
+              <span class="chip" style="--x: 40; --y: 82; --r: 6; --d: 1.2"><span class="chip__in">Cargo</span></span>
+              <span class="chip" style="--x: 53; --y: 90; --r: -3; --d: 0.85"><span class="chip__in">Docker build cache</span></span>
+              <span class="chip" style="--x: 73; --y: 81; --r: -7; --d: 1.3"><span class="chip__in">pip</span></span>
+              <span class="chip chip--wide" style="--x: 81; --y: 89; --r: 4; --d: 0.9"><span class="chip__in">old Codex releases</span></span>
+              <span class="chip chip--xl" style="--x: 2; --y: 46; --r: -8; --d: 1.0"><span class="chip__in">bun</span></span>
+              <span class="chip chip--xl" style="--x: 95; --y: 53; --r: 6; --d: 1.15"><span class="chip__in">uv</span></span>
+            <span class="sweep" data-sweep-band></span>
+            <img class="sweep-sponge" src="./src/assets/stickers/sponge-720.webp" width="720" height="720" alt="" loading="lazy" decoding="async" data-sweep-sponge />
+          </div>
+          <div class="wrap">
+            <p class="statement__text" data-words>
+              A Mac used for <span class="nb">development <img class="stk" src="./src/assets/stickers/laptop-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> fills up on its own. <span class="nb">Xcode <img class="stk" style="--tilt: 7deg" src="./src/assets/stickers/hammer-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> leaves
+              DerivedData behind, every package <span class="nb">manager <img class="stk" src="./src/assets/stickers/box-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> keeps a cache, and the app you
+              opened on <span class="nb">Monday <img class="stk" style="--tilt: 7deg" src="./src/assets/stickers/calendar-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> still holds <span class="nb">memory <img class="stk" src="./src/assets/stickers/ram-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> on Friday.
+              <em>All of it can go.</em>
+            </p>
+          </div>
         </div>
       </section>
 
       <section class="features" id="features" aria-labelledby="features-title">
         <div class="wrap">
-          <h2 class="title" id="features-title">
+          <h2 class="title" id="features-title" data-split>
             Five commands. <span class="quiet">A menu bar app comes with them.</span>
           </h2>
 
           <div class="bento">
-            <article class="card card--cli">
+            <article class="card card--cli" data-reveal>
               <div class="card__text">
                 <h3>Runs in your terminal</h3>
                 <p>
@@ -240,7 +268,7 @@
               </div>
             </article>
 
-            <article class="card card--panel">
+            <article class="card card--panel" data-reveal style="--i: 1">
               <div class="card__text">
                 <h3>Opens from the menu bar</h3>
                 <p>
@@ -248,7 +276,7 @@
                   last few minutes. Clean up or free memory with a click.
                 </p>
               </div>
-              <div class="frame">
+              <div class="frame" data-tilt>
                 <picture>
                   <source type="image/avif" srcset="./src/assets/horizon-1000.avif" />
                   <img class="frame__ground" src="./src/assets/horizon-1000.webp" width="1000" height="517" alt="" loading="lazy" decoding="async" />
@@ -265,7 +293,7 @@
               </div>
             </article>
 
-            <article class="card card--clean">
+            <article class="card card--clean" data-reveal>
               <div class="card__text">
                 <h3>Frees disk space and memory</h3>
                 <p>
@@ -273,6 +301,7 @@
                   rebuilt. <code>swab purge</code> flushes the file cache from memory.
                 </p>
               </div>
+              <img class="card__art card__art--sponge" src="./src/assets/stickers/sponge-720.webp" width="720" height="720" alt="" loading="lazy" decoding="async" />
               <div class="inset cats">
                 <div>
                   <h4>Cleaned by default</h4>
@@ -297,7 +326,7 @@
               </div>
             </article>
 
-            <article class="card card--idle">
+            <article class="card card--idle" data-reveal>
               <div class="card__text">
                 <h3>Quits the apps you left open</h3>
                 <p>
@@ -330,7 +359,7 @@
               </div>
             </article>
 
-            <article class="card card--json">
+            <article class="card card--json" data-reveal style="--i: 1">
               <div class="card__text">
                 <h3>Prints JSON for scripts</h3>
                 <p>
@@ -345,7 +374,7 @@
               </div>
             </article>
 
-            <article class="card card--brew" id="install">
+            <article class="card card--brew" id="install" data-reveal>
               <div class="card__text">
                 <h3>Installs with Homebrew</h3>
                 <p>
@@ -365,14 +394,16 @@
                   data-copy-btn
                   data-copy-text="brew tap jxnxts/swab https://github.com/jxnxts/swab&#10;brew install --HEAD jxnxts/swab/swab"
                 >
-                  <svg class="i i--copy" aria-hidden="true"><use href="#i-copy" /></svg>
-                  <svg class="i i--check" aria-hidden="true"><use href="#i-check" /></svg>
+                  <span class="copy__icons">
+                    <svg class="i i--copy" aria-hidden="true"><use href="#i-copy" /></svg>
+                    <svg class="i i--check" aria-hidden="true"><use href="#i-check" /></svg>
+                  </span>
                   <span data-copy-label>Copy commands</span>
                 </button>
               </div>
             </article>
 
-            <a class="card card--oss" href="https://github.com/jxnxts/swab" rel="noopener">
+            <a class="card card--oss" href="https://github.com/jxnxts/swab" rel="noopener" data-reveal style="--i: 1">
               <div class="card__text">
                 <h3>Ships under MIT</h3>
                 <p>
@@ -380,6 +411,7 @@
                   reports and pull requests are welcome.
                 </p>
               </div>
+              <img class="card__art card__art--box" src="./src/assets/stickers/box-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" />
               <span class="link">
                 Read the source on GitHub<svg class="i" aria-hidden="true"><use href="#i-out" /></svg>
               </span>
@@ -392,13 +424,13 @@
         <div class="wrap">
           <div class="safety__top">
             <div class="safety__head">
-              <h2 class="title" id="safety-title">What Swab never deletes</h2>
+              <h2 class="title" id="safety-title" data-split>What Swab never deletes <img class="stk stk--tile" src="./src/assets/stickers/lock-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></h2>
               <p class="lead">
                 Swab deletes what is inside the folders of its catalog and nothing else. It does not
                 follow symbolic links, and it stays out of these.
               </p>
             </div>
-            <ul class="never">
+            <ul class="never" data-wave>
               <li>Documents</li>
               <li>Desktop</li>
               <li>Downloads</li>
@@ -421,7 +453,7 @@
             </ul>
           </div>
 
-          <div class="facts">
+          <div class="facts" data-wave>
             <div class="fact">
               <h3>Asks before it deletes</h3>
               <p><code>swab clean</code> prints a table with the sizes and asks once.</p>
@@ -448,50 +480,98 @@
 
       <section class="faq" id="faq" aria-labelledby="faq-title">
         <div class="wrap faq__grid">
-          <h2 class="title" id="faq-title">Questions about Swab</h2>
-          <div class="faq__list">
-            <div class="qa">
-              <h3>Why does Swab ask for my password?</h3>
+          <div class="faq__head">
+            <h2 class="title" id="faq-title" data-split>Questions about Swab</h2>
+            <p class="lead">
+              Not answered here?
+              <a class="link" href="https://github.com/jxnxts/swab/issues" rel="noopener">Ask in an issue<svg class="i" aria-hidden="true"><use href="#i-out" /></svg></a>
+            </p>
+          </div>
+          <div class="faq__list" data-faq data-wave>
+            <details class="qa" name="faq" open>
+              <summary>
+                <h3>Why does Swab ask for my password?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
               <p>
                 Two things need root: <code>swab purge</code>, because the <code>purge</code> tool in
                 macOS does, and the <code>system-queue</code> category, because only root can read
                 that folder. Nothing else asks.
               </p>
-            </div>
-            <div class="qa">
-              <h3>Does a purge make my Mac faster?</h3>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Does a purge make my Mac faster?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
               <p>
                 Usually not. macOS gives the file cache back on its own when an app needs memory. A
                 purge helps right before a job that needs a lot of memory at once.
               </p>
-            </div>
-            <div class="qa">
-              <h3>Why is an idle app still open?</h3>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Why is an idle app still open?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
               <p>
                 Swab.app does the quitting, so it has to be running in the menu bar. The app in
                 front never counts as idle. An app with unsaved changes asks you to save, and stays
                 open until you answer.
               </p>
-            </div>
-            <div class="qa">
-              <h3>Which apps does Swab leave alone?</h3>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Which apps does Swab leave alone?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
               <p>
                 Finder, and anything that has no Dock icon. Music, Spotify, Podcasts and VLC start
                 out excluded from the last-window rule, because they keep playing with no window
                 open.
               </p>
-            </div>
-            <div class="qa">
-              <h3>Does Swab send anything over the network?</h3>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Does Swab send anything over the network?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
               <p>
                 No. Swab has no network code. It runs local tools such as <code>docker</code> and
                 <code>brew</code>, which may use the network themselves.
               </p>
-            </div>
-            <div class="qa">
-              <h3>Does it run on Linux?</h3>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Does it run on Linux?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
               <p>No. Swab reads macOS and nothing else.</p>
-            </div>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -499,19 +579,28 @@
 
     <footer class="closing">
       <div class="wrap">
-        <div class="closing__row">
-          <img class="closing__icon" src="./src/assets/icon-256.webp" width="72" height="72" alt="" loading="lazy" />
-          <div class="closing__text">
-            <h2 class="title">Start with a dry run</h2>
-            <p class="lead">
-              <code>swab clean --dry-run</code> lists what a cleanup would delete, and deletes nothing.
-            </p>
+        <div class="cta-wrap">
+          <div class="cta" data-reveal="wipe">
+            <picture>
+              <source type="image/avif" srcset="./src/assets/horizon-1000.avif 1000w, ./src/assets/horizon-1880.avif 1880w" sizes="(min-width: 1440px) 1280px, 92vw" />
+              <img class="cta__ground" src="./src/assets/horizon-1880.webp" srcset="./src/assets/horizon-1000.webp 1000w, ./src/assets/horizon-1880.webp 1880w" sizes="(min-width: 1440px) 1280px, 92vw" width="1880" height="972" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <div class="cta__text">
+              <h2 class="title" data-split>Start with a <em>dry run</em></h2>
+              <p class="lead">
+                <code>swab clean --dry-run</code> lists what a cleanup would delete, and deletes nothing.
+              </p>
+              <a class="btn btn--primary btn--xl" href="#install">Install with Homebrew</a>
+            </div>
           </div>
-          <a class="btn btn--primary btn--xl" href="#install">Install with Homebrew</a>
+          <img class="cta__art" src="./src/assets/stickers/mop-720.webp" width="720" height="720" alt="" loading="lazy" decoding="async" data-float />
         </div>
 
         <div class="footer">
-          <p>MIT. Copyright (c) 2026 Jonatas Soares.</p>
+          <p class="footer__brand">
+            <img src="./src/assets/icon-256.webp" width="24" height="24" alt="" loading="lazy" />
+            MIT. Copyright (c) 2026 Jonatas Soares.
+          </p>
           <nav class="footer__links" aria-label="Project">
             <a href="https://github.com/jxnxts/swab" rel="noopener">GitHub</a>
             <a href="https://github.com/jxnxts/swab/issues" rel="noopener">Issues</a>

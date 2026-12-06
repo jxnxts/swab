@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/cover.png" alt="Swab. Clean up your Mac from the terminal." width="720">
+<a href="https://swab.jonatassoares.com/"><img src="docs/cover.png" alt="Swab the deck. Clean up your Mac from the terminal." width="820"></a>
 
 <br><br>
 
@@ -12,7 +12,7 @@ A menu bar app comes with it, for when you would rather click.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#install)
 
-[**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
+[**Website**](https://swab.jonatassoares.com/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [**Usage**](#usage) &nbsp;·&nbsp; [**Menu bar app**](#menu-bar-app) &nbsp;·&nbsp; [**FAQ**](#faq)
 
 </div>
 
@@ -22,7 +22,7 @@ A menu bar app comes with it, for when you would rather click.
 
 ## Why Swab
 
-A Mac used for development fills up on its own. Xcode leaves DerivedData behind, every package manager keeps a cache, Docker keeps images no container uses, and the app you opened on Monday still holds memory on Friday. All of it can go. Finding it takes a handful of paths and commands that you look up again every time.
+A Mac used for development <img src="docs/stickers/laptop.webp" alt="" height="22" align="absmiddle"> fills up on its own. Xcode <img src="docs/stickers/hammer.webp" alt="" height="22" align="absmiddle"> leaves DerivedData behind, every package manager <img src="docs/stickers/box.webp" alt="" height="22" align="absmiddle"> keeps a cache, Docker keeps images no container uses, and the app you opened on Monday <img src="docs/stickers/calendar.webp" alt="" height="22" align="absmiddle"> still holds memory <img src="docs/stickers/ram.webp" alt="" height="22" align="absmiddle"> on Friday. *All of it can go.* Finding it takes a handful of paths and commands that you look up again every time.
 
 Swab knows those paths. `swab clean` lists what it found, with sizes, and asks before it deletes. It only removes files that are rebuilt when something needs them, and there is a list of folders it never enters.
 
@@ -166,6 +166,8 @@ Command-1, Command-2 and Command-3 open the sections, Command-comma opens the se
 The app is in English and Brazilian Portuguese. It follows the language of your Mac, and Settings has a Language menu if you want the other one. The `swab` command prints English.
 
 ## What Swab never deletes
+
+<img src="docs/stickers/lock.webp" alt="" width="104" align="right">
 
 Swab deletes what is inside the folders of its catalog and nothing else. Those folders are in your home folder, with two exceptions that have narrow rules of their own: closed Claude Code sessions in `/private/tmp`, and the macOS cleanup queue, which only an admin can clear.
 
