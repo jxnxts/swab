@@ -2,7 +2,15 @@ import Foundation
 import SwabCore
 
 public enum CommandName: String, CaseIterable, Sendable {
-    case status, top, clean, purge, autoquit
+    case status, top, clean, purge, unused
+
+    /// The command was called autoquit before it was renamed. The old name still works.
+    static let aliases: [String: CommandName] = ["autoquit": .unused]
+
+    init?(typed text: String) {
+        guard let name = CommandName(rawValue: text) ?? Self.aliases[text] else { return nil }
+        self = name
+    }
 }
 
 public struct CleanRequest: Equatable, Sendable {
@@ -84,7 +92,7 @@ private func allowed(for command: CommandName) -> Set<Option> {
     case .top: global.union([.sort, .limit])
     case .clean: global.union([.all, .dryRun, .yes])
     case .purge: global.union([.dryRun])
-    case .autoquit: global.union([.lastWindow])
+    case .unused: global.union([.lastWindow])
     }
 }
 
@@ -192,14 +200,14 @@ public func parse(_ arguments: [String]) throws -> Invocation {
     case .purge:
         try rejectArguments(rest, for: name)
         invocation.command = .purge(dryRun: flags.contains(.dryRun))
-    case .autoquit:
+    case .unused:
         invocation.command = .autoQuit(try autoQuitAction(rest, lastWindow: flags.contains(.lastWindow)))
     }
     return invocation
 }
 
 private func autoQuitAction(_ words: [String], lastWindow: Bool) throws -> AutoQuitAction {
-    func usage(_ message: String) -> UsageError { UsageError(message, command: .autoquit) }
+    func usage(_ message: String) -> UsageError { UsageError(message, command: .unused) }
     func switchValue(_ word: String?, for name: String) throws -> Bool {
         switch word {
         case "on": return true
@@ -217,32 +225,32 @@ private func autoQuitAction(_ words: [String], lastWindow: Bool) throws -> AutoQ
 
     switch verb {
     case "status", "on", "off":
-        if let extra = rest.first { throw usage("autoquit \(verb) takes no arguments, got \"\(extra)\"") }
+        if let extra = rest.first { throw usage("unused \(verb) takes no arguments, got \"\(extra)\"") }
         return verb == "status" ? .status : .setIdleQuit(verb == "on")
     case "after":
         guard rest.count == 1, let minutes = AutoQuit.parseStep(rest[0]) else {
-            throw usage("autoquit after takes one of \(AutoQuit.stepList)")
+            throw usage("unused after takes one of \(AutoQuit.stepList)")
         }
         return .setAfter(minutes: minutes)
     case "last-window":
-        guard rest.count <= 1 else { throw usage("autoquit last-window takes on or off") }
-        return .setLastWindowQuit(try switchValue(rest.first, for: "autoquit last-window"))
+        guard rest.count <= 1 else { throw usage("unused last-window takes on or off") }
+        return .setLastWindowQuit(try switchValue(rest.first, for: "unused last-window"))
     case "exclude", "include":
-        guard !rest.isEmpty else { throw usage("autoquit \(verb) needs an app name or bundle id") }
+        guard !rest.isEmpty else { throw usage("unused \(verb) needs an app name or bundle id") }
         return .setExcluded(verb == "exclude", apps: rest, lastWindow: lastWindow)
     case "reset":
         return .reset(apps: rest)
     default:
-        throw usage("unknown autoquit command \"\(verb)\"")
+        throw usage("unused has no command \"\(verb)\"")
     }
 }
 
 private func commandName(in positional: [String]) -> CommandName? {
-    positional.first.flatMap(CommandName.init(rawValue:))
+    positional.first.flatMap(CommandName.init(typed:))
 }
 
 private func named(_ text: String) throws -> CommandName {
-    guard let name = CommandName(rawValue: text) else {
+    guard let name = CommandName(typed: text) else {
         throw UsageError("unknown command \"\(text)\"")
     }
     return name

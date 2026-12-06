@@ -36,7 +36,7 @@ It is also built to be scripted. Every command prints JSON with `--json`, the ex
 | `swab top` | What is using the most memory or CPU. An app and its helpers count as one entry |
 | `swab clean` | Deletes caches, logs, Docker leftovers and old tool versions, after showing sizes and asking |
 | `swab purge` | Flushes the file cache from memory |
-| `swab autoquit` | Quits apps you have not used for a set time, or when their last window closes |
+| `swab unused` | Quits apps you have not used for a set time, or when their last window closes |
 
 - `--dry-run` on every command that deletes or flushes.
 - `--json` on every command, with keys that only change in a major version.
@@ -77,7 +77,7 @@ swab top --sort cpu -n 5   # the five biggest users of CPU
 swab clean --dry-run       # what a cleanup would delete
 swab clean                 # delete it, after asking
 swab purge                 # flush the file cache from memory
-swab autoquit              # auto-quit settings and timers
+swab unused                # which apps will be quit for being unused, and when
 swab help clean            # the options of one command
 ```
 
@@ -100,25 +100,27 @@ Name categories to clean only those, as in `swab clean xcode docker`. Add `--all
 | `trash` | The Trash. Off by default |
 | `system-queue` | `/private/var/dirs_cleaner`, where macOS queues old temporary files. Off by default, and it needs the admin password |
 
-### Auto-quit
+### Quit unused apps
 
 Swab can quit the apps you stopped using. There are two rules, and both are off until you turn them on.
 
-Idle quit closes an app that has not been in front for a set time, 8 hours unless you change it. Last-window quit closes an app when you close its last window.
+The first quits an app that has not been in front for a set time, 8 hours unless you change it. The second quits an app when you close its last window.
 
 ```sh
-swab autoquit on                           # turn idle quit on
-swab autoquit after 4h                     # 15m, 30m, 1h, 2h, 4h, 8h, 12h, 24h or 48h
-swab autoquit last-window on               # quit an app when its last window closes
-swab autoquit exclude Xcode Slack          # never quit these for being idle
-swab autoquit exclude Mail --last-window   # let Mail stay open without windows
-swab autoquit reset Figma                  # start Figma's timer again
-swab autoquit                              # the settings, and the time each app has left
+swab unused on                           # quit apps left unused
+swab unused after 4h                     # 15m, 30m, 1h, 2h, 4h, 8h, 12h, 24h or 48h
+swab unused last-window on               # quit an app when its last window closes
+swab unused exclude Xcode Slack          # keep these open when unused
+swab unused exclude Mail --last-window   # let Mail stay open without windows
+swab unused reset Figma                  # start Figma's timer again
+swab unused                              # the settings, and the time each app has left
 ```
 
-Apps are quit the way Command-Q quits them. An app with unsaved changes asks you to save, and stays open until you answer. Swab never force quits. It leaves Finder alone, along with anything that has no Dock icon. Music, Spotify, Podcasts and VLC start out excluded from last-window quit, because they are meant to keep playing with no window open.
+Apps are quit the way Command-Q quits them. An app with unsaved changes asks you to save, and stays open until you answer. Swab never force quits. It leaves Finder alone, along with anything that has no Dock icon. Music, Spotify, Podcasts and VLC start out on the last-window list, because they are meant to keep playing with no window open.
 
-Swab.app does the quitting, so it has to be running in the menu bar. The `swab autoquit` command reads and changes its settings. Last-window quit counts windows through the Accessibility API, and macOS asks you to allow that the first time.
+Swab.app does the quitting, so it has to be running in the menu bar. The `swab unused` command reads and changes its settings. Counting windows goes through the Accessibility API, and macOS asks you to allow that the first time.
+
+The command was called `swab autoquit` before, and that name still works.
 
 ### Scripts and agents
 
@@ -142,12 +144,26 @@ Where there is no terminal to ask in, `swab clean` stops with status 2 before it
 ## Menu bar app
 
 <div align="center">
-  <img src="docs/panel.png" alt="The Swab panel, with CPU, memory and disk rings, a CPU chart, the Clean up and Free memory buttons and a list of processes" width="350">
+  <img src="docs/panel.png" alt="The Swab panel in English: rings for CPU, memory and disk, the Clean up and Free memory buttons, and the Quit unused apps section with its two switches and a Keep open switch for each open app" width="350">
+  &nbsp;
+  <img src="docs/panel-pt.png" alt="The same panel in Brazilian Portuguese" width="350">
 </div>
 
-Swab.app sits in the menu bar and shows the same numbers as `swab status`, with a chart of the last few minutes of CPU and memory. From the panel you can clean up, free memory, quit a process from the list, and set up auto-quit. The auto-quit section shows the time each app has left.
+Swab.app sits in the menu bar and shows the same numbers as `swab status`, with a chart of the last few minutes of CPU and memory. The panel has three sections, and one is open at a time.
 
-It can show memory or CPU use next to its icon, notify you when memory pressure turns critical or the disk is almost full, and open at login. All three are off until you turn them on.
+| Section | What it is for |
+| --- | --- |
+| Processes | What is using the most memory or CPU. The button on a row quits that app, after asking |
+| What to clean | The categories of `swab clean`, each with its size and a switch. Clean up lists what is switched on, with the total, and deletes after you confirm |
+| Quit unused apps | The two rules of `swab unused`, and every open app with the time it has left. Switch on Keep open and Swab never quits that app |
+
+Free memory does what `swab purge` does. The gear opens the settings: memory or CPU use next to the icon, a notification when memory pressure turns critical or the disk is almost full, and opening at login. All of them are off until you turn them on.
+
+Command-1, Command-2 and Command-3 open the sections, Command-comma opens the settings, and Escape cancels a question. Every control has a name for VoiceOver.
+
+### Languages
+
+The app is in English and Brazilian Portuguese. It follows the language of your Mac, and Settings has a Language menu if you want the other one. The `swab` command prints English.
 
 ## What Swab never deletes
 
@@ -171,11 +187,11 @@ Two things need root: `swab purge`, because the `purge` tool in macOS does, and 
 
 Usually not. macOS gives the file cache back on its own when an app needs memory. A purge helps right before a job that needs a lot of memory at once, and it makes the number in `swab status` easier to read. Run `swab purge --dry-run` to see how much cache there is first.
 
-### Auto-quit is on. Why is an app still open?
+### Quit unused apps is on. Why is an app still open?
 
-Check these, in order. Swab.app has to be running, because the command does not quit anything by itself. The app in front is in use and never counts as idle. The app may be on an exclusion list, which `swab autoquit` shows. The app may have asked you to save and be waiting for an answer. For last-window quit, Swab.app needs Accessibility permission in System Settings, under Privacy & Security.
+Check these, in order. Swab.app has to be running, because the command does not quit anything by itself. The app in front is in use and never counts as unused. The app may be set to Keep open, which `swab unused` shows. The app may have asked you to save and be waiting for an answer. To quit an app when its last window closes, Swab.app needs Accessibility permission in System Settings, under Privacy & Security.
 
-Last-window quit only knows the windows it has seen. A window on a Space you have not visited since Swab started is unknown to it.
+That rule only knows the windows it has seen. A window on a Space you have not visited since Swab started is unknown to it.
 
 ### Does Swab send anything over the network?
 
@@ -195,7 +211,7 @@ Swab was written from scratch, with ideas from three projects.
 
 - [Stats](https://github.com/exelban/stats) for how to read memory, CPU and battery, and for grouping helper processes under their app.
 - [PureMac](https://github.com/momenbasel/PureMac) for which caches are safe to delete.
-- [MagicQuit](https://github.com/BigBerny/magicquit) for auto-quit. Swab's version follows the behavior MagicQuit describes in its README and shares no code with it.
+- [MagicQuit](https://github.com/BigBerny/magicquit) for quitting unused apps. Swab's version follows the behavior MagicQuit describes in its README and shares no code with it.
 
 ## License
 

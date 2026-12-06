@@ -60,22 +60,31 @@ final class ArgumentsTests: XCTestCase {
     }
 
     func testAutoQuit() throws {
+        XCTAssertEqual(try command("unused"), .autoQuit(.status))
+        XCTAssertEqual(try command("unused status"), .autoQuit(.status))
+        XCTAssertEqual(try command("unused on"), .autoQuit(.setIdleQuit(true)))
+        XCTAssertEqual(try command("unused off"), .autoQuit(.setIdleQuit(false)))
+        XCTAssertEqual(try command("unused after 8h"), .autoQuit(.setAfter(minutes: 480)))
+        XCTAssertEqual(try command("unused last-window on"), .autoQuit(.setLastWindowQuit(true)))
+        XCTAssertEqual(try command("unused exclude Safari Slack"), .autoQuit(.setExcluded(true, apps: ["Safari", "Slack"], lastWindow: false)))
+        XCTAssertEqual(try command("unused include Safari --last-window"), .autoQuit(.setExcluded(false, apps: ["Safari"], lastWindow: true)))
+        XCTAssertEqual(try command("unused reset"), .autoQuit(.reset(apps: [])))
+        XCTAssertEqual(try command("unused reset Safari"), .autoQuit(.reset(apps: ["Safari"])))
+        assertUsage("unused after 3h", mentions: "15m, 30m, 1h")
+        assertUsage("unused after", mentions: "15m, 30m, 1h")
+        assertUsage("unused last-window", mentions: "on or off")
+        assertUsage("unused exclude", mentions: "needs an app")
+        assertUsage("unused on --last-window", mentions: "exclude or include")
+        assertUsage("unused nap", mentions: "unused has no command")
+    }
+
+    func testTheOldNameStillWorks() throws {
         XCTAssertEqual(try command("autoquit"), .autoQuit(.status))
-        XCTAssertEqual(try command("autoquit status"), .autoQuit(.status))
-        XCTAssertEqual(try command("autoquit on"), .autoQuit(.setIdleQuit(true)))
-        XCTAssertEqual(try command("autoquit off"), .autoQuit(.setIdleQuit(false)))
         XCTAssertEqual(try command("autoquit after 8h"), .autoQuit(.setAfter(minutes: 480)))
-        XCTAssertEqual(try command("autoquit last-window on"), .autoQuit(.setLastWindowQuit(true)))
-        XCTAssertEqual(try command("autoquit exclude Safari Slack"), .autoQuit(.setExcluded(true, apps: ["Safari", "Slack"], lastWindow: false)))
-        XCTAssertEqual(try command("autoquit include Safari --last-window"), .autoQuit(.setExcluded(false, apps: ["Safari"], lastWindow: true)))
-        XCTAssertEqual(try command("autoquit reset"), .autoQuit(.reset(apps: [])))
-        XCTAssertEqual(try command("autoquit reset Safari"), .autoQuit(.reset(apps: ["Safari"])))
-        assertUsage("autoquit after 3h", mentions: "15m, 30m, 1h")
-        assertUsage("autoquit after", mentions: "15m, 30m, 1h")
-        assertUsage("autoquit last-window", mentions: "on or off")
-        assertUsage("autoquit exclude", mentions: "needs an app")
-        assertUsage("autoquit on --last-window", mentions: "exclude or include")
-        assertUsage("autoquit nap", mentions: "unknown autoquit command")
+        XCTAssertEqual(try command("autoquit exclude Safari --last-window"), .autoQuit(.setExcluded(true, apps: ["Safari"], lastWindow: true)))
+        XCTAssertEqual(try command("help autoquit"), .help(.unused))
+        XCTAssertEqual(try command("autoquit --help"), .help(.unused))
+        assertUsage("autoquit after 3h", mentions: "unused after takes one of")
     }
 
     func testUnknownInputIsAnError() {

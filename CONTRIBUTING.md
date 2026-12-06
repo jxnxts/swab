@@ -20,7 +20,7 @@ The parser, the output and the safety rules also build on Linux, where `swift te
 
 | Folder | What is in it |
 | --- | --- |
-| `Sources/SwabCore` | Reading the system, the cleanup catalog, the safety rules, auto-quit |
+| `Sources/SwabCore` | Reading the system, the cleanup catalog, the safety rules, quitting unused apps |
 | `Sources/SwabCLI` | The commands, their help and their output |
 | `Sources/swab` | The entry point of the command |
 | `Sources/SwabApp` | The menu bar app |
@@ -43,7 +43,26 @@ The JSON keys in `Sources/SwabCLI/Reports.swift` are an interface that scripts d
 
 Text output follows a few rules. Color and progress lines only appear in a terminal. Every command that deletes has `--dry-run` and asks first. Messages say what happened and what to do next, without exclamation marks.
 
-## Checking auto-quit
+## Words in the menu bar app
+
+The app is in English and Brazilian Portuguese. English is in the code: every piece of text goes through `L("English text")`, and the English text is the key. The Portuguese is in `Resources/pt-BR.lproj/Localizable.strings`.
+
+When you add or change text, add or change its line in that file. `swift test` fails if a string has no translation, if a translation is left over, or if a view is handed a quoted string without `L`. Write the Portuguese the way a Brazilian app would say it. A word-for-word translation is usually wrong.
+
+The project uses `.strings` files and not a String Catalog, because it builds with `swift build` and the Command Line Tools, and those do not compile `.xcstrings`.
+
+To see the panel in a language, pass it as a preference for one run:
+
+```sh
+./scripts/build-app.sh
+build/Swab.app/Contents/MacOS/Swab --window -language pt-BR
+```
+
+`./scripts/panel-screenshots.sh build/Swab.app shots` saves pictures of every page in both languages. The Screenshots workflow runs it on pull requests that touch the app, for the branch and for its base, and uploads the pictures as an artifact.
+
+The `swab` command prints English only.
+
+## Checking that unused apps get quit
 
 Unit tests cover the rule that decides when an app is due. The part that watches windows and quits apps only runs on a real Mac:
 

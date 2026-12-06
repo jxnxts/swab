@@ -1,0 +1,2 @@
+/* What macOS shows when Swab first asks to control another app. */
+"NSAppleEventsUsageDescription" = "O Swab pede ao Finder para esvaziar o Lixo e pede a sua senha para liberar o cache de arquivos da memória.";

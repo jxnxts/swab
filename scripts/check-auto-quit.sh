@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tries auto-quit for real, on TextEdit. Run it on a Mac with nothing unsaved in TextEdit:
+# Tries quitting unused apps for real, on TextEdit. Run it on a Mac with nothing unsaved in TextEdit:
 #   ./scripts/build-app.sh && ./scripts/check-auto-quit.sh
 # It starts build/Swab.app and changes its settings while it runs, then puts them back.
 # Quit Swab first if it is running.
@@ -64,12 +64,12 @@ pkill -x TextEdit 2> /dev/null
 mkdir -p "$STORE"
 cp "$STORE/auto-quit.json" "$STORE/auto-quit.json.before-check" 2> /dev/null
 
-echo "== Idle quit"
+echo "== Quit when unused"
 start_textedit
-$SWAB autoquit off > /dev/null
-$SWAB autoquit after 15m > /dev/null
-$SWAB autoquit last-window off > /dev/null
-$SWAB autoquit on > /dev/null
+$SWAB unused off > /dev/null
+$SWAB unused after 15m > /dev/null
+$SWAB unused last-window off > /dev/null
+$SWAB unused on > /dev/null
 # Swab keeps an app's timer across its own restarts, so a state file that says
 # TextEdit was last used 20 minutes ago makes it due as soon as Swab starts.
 now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -79,22 +79,22 @@ cat > "$STORE/auto-quit-state.json" <<JSON
  "apps": [{"bundleID": "com.apple.TextEdit", "name": "TextEdit", "pid": $(textedit_pid), "lastUsed": "$then", "active": false}]}
 JSON
 start_swab
-expect_textedit_quit "idle quit"
-$SWAB autoquit
+expect_textedit_quit "quit when unused"
+$SWAB unused
 stop_swab
 
-echo "== Last-window quit"
-$SWAB autoquit off > /dev/null
-$SWAB autoquit last-window on > /dev/null
+echo "== Quit on last window"
+$SWAB unused off > /dev/null
+$SWAB unused last-window on > /dev/null
 start_textedit
 start_swab 6
-$SWAB autoquit --json | grep accessibilityGranted
+$SWAB unused --json | grep accessibilityGranted
 close_textedit_windows
-expect_textedit_quit "last-window quit"
+expect_textedit_quit "quit on last window"
 stop_swab
 
 echo "== An excluded app stays open"
-$SWAB autoquit exclude com.apple.TextEdit --last-window > /dev/null
+$SWAB unused exclude com.apple.TextEdit --last-window > /dev/null
 start_textedit
 start_swab 6
 close_textedit_windows

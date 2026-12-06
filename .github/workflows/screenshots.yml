@@ -1,0 +1,55 @@
+name: Screenshots
+
+# Pictures of the menu bar panel in English and Portuguese, before and after a
+# change to the app, so a pull request can be reviewed without building it.
+# They are uploaded as the artifact "panel".
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - Sources/SwabApp/**
+      - Resources/**
+      - scripts/panel-screenshots.sh
+      - .github/workflows/screenshots.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  panel:
+    name: Panel on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Dark appearance, like most menu bar screenshots
+        run: defaults write -g AppleInterfaceStyle Dark
+      - name: Build
+        run: ./scripts/build-app.sh
+      - name: Pictures of this branch
+        timeout-minutes: 8
+        run: ./scripts/panel-screenshots.sh build/Swab.app shots/after
+      - name: Build the base branch
+        continue-on-error: true
+        run: |
+          git worktree add ../base "${{ github.event.pull_request.base.sha || 'origin/main' }}"
+          cd ../base && ./scripts/build-app.sh
+      - name: Pictures of the base branch
+        continue-on-error: true
+        timeout-minutes: 5
+        run: ./scripts/panel-screenshots.sh ../base/build/Swab.app shots/before --basic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panel-${{ matrix.os }}
+          path: shots

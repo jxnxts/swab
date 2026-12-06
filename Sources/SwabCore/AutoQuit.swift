@@ -1,6 +1,7 @@
 import Foundation
 
-// Auto-quit: closing apps that sit unused, and apps whose last window was closed.
+// Quit unused apps: closing apps that sit unused, and apps whose last window was closed.
+// The types keep the feature's first name, auto-quit, and so do the files on disk.
 // This file is the portable part: the settings, the file both the app and the
 // command read, and the rule that decides when an app is due. The part that
 // watches apps and asks them to quit is in AutoQuitAgent.swift.
@@ -50,6 +51,23 @@ public struct AutoQuitSettings: Codable, Equatable, Sendable {
         list.removeAll { $0.caseInsensitiveCompare(bundleID) == .orderedSame }
         if excluded { list.append(bundleID) }
         if lastWindow { lastWindowExclusions = list } else { idleExclusions = list }
+    }
+
+    /// True when no rule that is on can quit this app. With both rules off, it has to be on both lists.
+    public func keepsOpen(_ bundleID: String) -> Bool {
+        let idle = excludesFromIdleQuit(bundleID)
+        let lastWindow = excludesFromLastWindowQuit(bundleID)
+        switch (idleQuit, lastWindowQuit) {
+        case (true, false): return idle
+        case (false, true): return lastWindow
+        default: return idle && lastWindow
+        }
+    }
+
+    /// Puts the app on both lists, or takes it off both.
+    public mutating func setKeptOpen(_ kept: Bool, _ bundleID: String) {
+        setExcluded(kept, bundleID, lastWindow: false)
+        setExcluded(kept, bundleID, lastWindow: true)
     }
 
     /// Resets older than the longest idle time can no longer change anything.
@@ -170,6 +188,40 @@ public enum AutoQuit {
     /// The apps whose time is up.
     public static func due(_ apps: [TrackedApp], settings: AutoQuitSettings, now: Date) -> [TrackedApp] {
         apps.filter { standing(of: $0, settings: settings, now: now) == .counting(secondsLeft: 0) }
+    }
+
+    /// What the rules that are on will do with an app, in the words of the panel's list.
+    public enum Outlook: Equatable, Sendable {
+        /// Both rules are off.
+        case off
+        /// No rule that is on can quit it.
+        case keptOpen
+        case inUse
+        case counting(secondsLeft: Int)
+        /// Only closing its last window quits it.
+        case lastWindowOnly
+    }
+
+    public static func outlook(of app: TrackedApp, settings: AutoQuitSettings, now: Date) -> Outlook {
+        guard settings.idleQuit || settings.lastWindowQuit else { return .off }
+        if isProtected(app.bundleID) || settings.keepsOpen(app.bundleID) { return .keptOpen }
+        switch standing(of: app, settings: settings, now: now) {
+        case .inUse: return .inUse
+        case .counting(let seconds): return .counting(secondsLeft: seconds)
+        case .off, .excluded: return .lastWindowOnly
+        }
+    }
+
+    /// The app that will be asked to quit first for being unused, and the seconds it has left.
+    public static func next(
+        _ apps: [TrackedApp], settings: AutoQuitSettings, now: Date
+    ) -> (app: TrackedApp, secondsLeft: Int)? {
+        var first: (app: TrackedApp, secondsLeft: Int)?
+        for app in apps {
+            guard case .counting(let seconds) = standing(of: app, settings: settings, now: now) else { continue }
+            if first == nil || seconds < first!.secondsLeft { first = (app, seconds) }
+        }
+        return first
     }
 
     /// "15m", "8h" or "2d" as minutes. Nil when the text is not a time on the list of steps.

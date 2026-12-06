@@ -16,7 +16,7 @@ final class Preview: XCTestCase {
             TrackedApp(bundleID: "com.tinyspeck.slackmacgap", name: "Slack", pid: 2, lastUsed: host.now.addingTimeInterval(-1080), active: false),
             TrackedApp(bundleID: "com.apple.Music", name: "Music", pid: 3, lastUsed: host.now.addingTimeInterval(-9000), active: false),
         ])
-        for command in ["help", "status", "top", "clean --dry-run", "clean logs xcode --dry-run", "clean --yes", "purge --dry-run", "purge", "autoquit", "autoquit after 4h", "autoquit exclude Slack", "autoquit last-window on", "autoquit reset Slack", "autoquit --json", "help clean", "help autoquit", "nope", "clean --force", "status --json", "clean logs --dry-run --json"] {
+        for command in ["help", "status", "top", "clean --dry-run", "clean logs xcode --dry-run", "clean --yes", "purge --dry-run", "purge", "unused", "unused after 4h", "unused exclude Slack", "unused last-window on", "unused reset Slack", "unused --json", "help clean", "help autoquit", "nope", "clean --force", "status --json", "clean logs --dry-run --json"] {
             let terminal = Terminal()
             let code = CLI.run(arguments: command.split(separator: " ").map(String.init), console: terminal.console, host: host)
             print("\n$ swab \(command)   [exit \(code.rawValue)]")

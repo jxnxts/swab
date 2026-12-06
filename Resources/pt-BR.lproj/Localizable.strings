@@ -1,0 +1,143 @@
+/* Brazilian Portuguese. The key is the English text, as written in Sources/SwabApp.
+   %@ stands for text and %lld for a whole number; %1$@ and %2$@ are the first and
+   second value, for sentences where Portuguese changes their order. */
+
+/* The panel: header and gauges */
+"Settings" = "Ajustes";
+"Memory pressure is critical" = "A pressão de memória está crítica";
+"Memory pressure is high" = "A pressão de memória está alta";
+"The disk is almost full" = "O disco está quase cheio";
+"Memory" = "Memória";
+"Disk" = "Disco";
+"Battery" = "Bateria";
+"User %@, system %@" = "Usuário %1$@, sistema %2$@";
+"%@ of %@" = "%1$@ de %2$@";
+"%@ free of %@" = "%1$@ livres de %2$@";
+"Normal pressure" = "Pressão normal";
+"High pressure" = "Pressão alta";
+"Critical pressure" = "Pressão crítica";
+"%@ file cache" = "%@ de cache de arquivos";
+"%@ swap" = "%@ de swap";
+"Charging, full in %@" = "Carregando, completa em %@";
+"Charging" = "Carregando";
+"Plugged in, not charging" = "Na tomada, sem carregar";
+"On battery, %@ left" = "Na bateria, restam %@";
+"On battery" = "Na bateria";
+
+/* Clean up and Free memory */
+"Clean up" = "Limpar";
+"Free memory" = "Liberar memória";
+"Flushes the file cache from memory. Deletes nothing, and asks for an admin password." = "Esvazia o cache de arquivos da memória. Não apaga nada e pede a senha de administrador.";
+"Switch on a category under What to clean first." = "Primeiro ative uma categoria em O que limpar.";
+"Nothing to delete right now." = "Não há nada para apagar agora.";
+"Lists what is switched on under What to clean, and asks before it deletes." = "Mostra o que está ativado em O que limpar e pergunta antes de apagar.";
+"%@ in %@" = "%1$@ em %2$@";
+"1 category" = "1 categoria";
+"%lld categories" = "%lld categorias";
+"Apps and tools rebuild these files when they need them. Deleting cannot be undone." = "Os apps e as ferramentas recriam esses arquivos quando precisam. Não dá para desfazer.";
+"The total leaves out %@." = "O total não inclui %@.";
+"Cancel" = "Cancelar";
+"Delete" = "Apagar";
+"Delete %@" = "Apagar %@";
+"Deleting…" = "Apagando…";
+"Deleting %@…" = "Apagando %@…";
+"Deleted %@." = "Foram apagados %@.";
+"Deleted %@. Free disk space went from %@ to %@." = "Foram apagados %1$@. O espaço livre em disco foi de %2$@ para %3$@.";
+"Flushing the file cache…" = "Esvaziando o cache de arquivos…";
+"Flushed %@ of file cache from memory." = "Foram liberados %@ de cache de arquivos da memória.";
+"Cancelled. Nothing was changed." = "Cancelado. Nada foi alterado.";
+"Memory was not freed. It needs an admin password." = "A memória não foi liberada. É preciso informar a senha de administrador.";
+
+/* Sections */
+"open" = "aberta";
+"closed" = "fechada";
+"Processes" = "Processos";
+"Sort by" = "Ordenar por";
+"What is using the most memory or CPU. Quit one to free what it holds." = "O que mais está usando memória ou CPU. Encerre um processo para liberar o que ele ocupa.";
+"Quit" = "Encerrar";
+"Quit %@" = "Encerrar %@";
+"Asked %@ to quit." = "O Swab pediu para encerrar %@.";
+"%@ of memory" = "%@ de memória";
+"%lld%% CPU" = "%lld%% de CPU";
+"%lld processes" = "%lld processos";
+"What to clean" = "O que limpar";
+"Measure again" = "Medir de novo";
+"%lld of %lld" = "%1$lld de %2$lld";
+"Files that apps and tools rebuild when they need them. Clean up deletes what is switched on here." = "Arquivos que os apps e as ferramentas recriam quando precisam. Limpar apaga o que estiver ativado aqui.";
+"measuring" = "medindo";
+
+/* Quit unused apps */
+"Quit unused apps" = "Encerrar apps sem uso";
+"Swab quits apps the way Command-Q does, so an app with unsaved work asks you first." = "O Swab encerra os apps como o Command-Q faria: se houver algo não salvo, o app pergunta antes.";
+"When unused for" = "Sem uso há";
+"Quit apps left unused" = "Encerrar apps que ficam sem uso";
+"Time unused" = "Tempo sem uso";
+"When the last window closes" = "Ao fechar a última janela";
+"Quit apps when their last window closes" = "Encerrar apps ao fechar a última janela";
+"Counting windows needs Accessibility access." = "Para contar as janelas, o Swab precisa de permissão em Acessibilidade.";
+"Open Settings" = "Abrir Ajustes";
+"Switch on a rule to see which apps Swab will quit, and when." = "Ative uma regra para ver quais apps o Swab vai encerrar, e quando.";
+"No other apps are open." = "Nenhum outro app está aberto.";
+"Off" = "Desativado";
+"On" = "Ativado";
+"Keep open" = "Manter aberto";
+"Kept open" = "Fica aberto";
+"In use" = "Em uso";
+"Quits in %@" = "Encerra em %@";
+"Quits when its last window closes" = "Encerra ao fechar a última janela";
+"Restart timer" = "Recomeçar a contagem";
+"Restarted the timer of %@." = "A contagem de %@ recomeçou.";
+"Keep open when unused" = "Manter aberto mesmo sem uso";
+"Keep open without windows" = "Manter aberto mesmo sem janelas";
+"Asked %@ to quit after %@ unused." = "O Swab pediu para encerrar %1$@ depois de %2$@ sem uso.";
+"Asked %@ to quit after its last window closed." = "O Swab pediu para encerrar %@ porque a última janela foi fechada.";
+
+/* Times */
+"%lld h %lld min" = "%1$lld h %2$lld min";
+"%lld h" = "%lld h";
+"%lld min" = "%lld min";
+"under 1 min" = "menos de 1 min";
+"%lld minutes" = "%lld minutos";
+"1 hour" = "1 hora";
+"%lld hours" = "%lld horas";
+
+/* Settings */
+"Back" = "Voltar";
+"Menu bar" = "Barra de menus";
+"Show memory" = "Mostrar memória";
+"Show CPU" = "Mostrar CPU";
+"General" = "Geral";
+"Notify when memory or disk is critical" = "Avisar quando a memória ou o disco estiverem no limite";
+"Open at login" = "Abrir ao iniciar a sessão";
+"Could not change the login item. %@" = "Não foi possível alterar o item de início de sessão. %@";
+"Language" = "Idioma";
+"System" = "Sistema";
+"Quit Swab" = "Encerrar o Swab";
+
+/* Notifications */
+"Open Swab to see what is using the memory." = "Abra o Swab para ver o que está usando a memória.";
+"%@ left. Open Swab to clean up." = "Restam %@. Abra o Swab para fazer uma limpeza.";
+
+/* Cleanup categories, from Sources/SwabCore/Catalog.swift */
+"App caches" = "Caches de apps";
+"~/Library/Caches, except Apple and iCloud" = "~/Library/Caches, menos Apple e iCloud";
+"Developer caches" = "Caches de desenvolvimento";
+"npm, yarn, bun, uv, pip, Gradle, Cargo, Homebrew" = "npm, yarn, bun, uv, pip, Gradle, Cargo, Homebrew";
+"Xcode and simulators" = "Xcode e simuladores";
+"DerivedData, simulator caches, previews" = "DerivedData, caches dos simuladores, prévias";
+"Logs" = "Logs";
+"~/Library/Logs" = "~/Library/Logs";
+"Docker" = "Docker";
+"Build cache and images no container uses" = "Cache de build e imagens sem contêiner";
+"Old tool versions" = "Versões antigas de ferramentas";
+"Old Codex and cursor-agent releases" = "Versões antigas do Codex e do cursor-agent";
+"Claude Code temp files" = "Temporários do Claude Code";
+"Closed sessions in /private/tmp" = "Sessões encerradas em /private/tmp";
+"Models and browsers" = "Modelos e navegadores";
+"Hugging Face, Playwright and Puppeteer downloads" = "Downloads do Hugging Face, Playwright e Puppeteer";
+"Trash" = "Lixo";
+"macOS cleanup queue" = "Fila de limpeza do macOS";
+"/private/var/dirs_cleaner, needs the admin password" = "/private/var/dirs_cleaner, pede a senha de administrador";
+"—" = "—";
+"not running" = "parado";
+"unknown" = "desconhecido";

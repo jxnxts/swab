@@ -9,7 +9,7 @@ enum Help {
         case .top: top
         case .clean: clean
         case .purge: purge
-        case .autoquit: autoquit
+        case .unused: unused
         }
     }
 
@@ -24,7 +24,7 @@ enum Help {
           top        What is using the most memory or CPU
           clean      Delete caches, logs and other files that get rebuilt
           purge      Flush the file cache from memory
-          autoquit   Quit apps you have stopped using
+          unused     Quit apps you have stopped using
           help       Show the options of one command
 
         Options:
@@ -122,14 +122,14 @@ enum Help {
 
         """
 
-    static let autoquit = """
-        Usage: swab autoquit [<command>] [--json]
+    static let unused = """
+        Usage: swab unused [<command>] [--json]
 
         Quits apps you have stopped using. There are two rules, both off until
         you turn them on:
 
-          Idle quit         An app that has not been in front for a set time is quit
-          Last-window quit  An app is quit when you close its last window
+          When unused                  An app that has not been in front for a set time is quit
+          When its last window closes  An app is quit when you close its last window
 
         Apps are quit the way Command-Q quits them, so an app with unsaved changes
         asks you to save first. Nothing is force quit. Finder and background
@@ -140,12 +140,12 @@ enum Help {
 
         Commands:
           status                     Show the settings and the time each app has left
-          on, off                    Turn idle quit on or off
-          after <time>               Set the idle time: \(AutoQuit.stepList)
-          last-window on|off         Turn last-window quit on or off
-          exclude <app> ...          Never quit these apps for being idle
+          on, off                    Turn quitting unused apps on or off
+          after <time>               Set how long an app can sit unused: \(AutoQuit.stepList)
+          last-window on|off         Turn quitting on last window close on or off
+          exclude <app> ...          Keep these apps open when unused
           include <app> ...          Take these apps off that list
-          reset [<app> ...]          Start the idle timer of these apps again, or of all apps
+          reset [<app> ...]          Start the timer of these apps again, or of all apps
 
         An <app> is a name such as Safari, or a bundle id such as com.apple.Safari.
 
@@ -155,8 +155,10 @@ enum Help {
           --json         Print the settings and timers as JSON, also after a change
           --no-color     Print without color
 
-        Last-window quit counts windows through the Accessibility API. macOS asks
-        you to allow Swab.app under Privacy & Security the first time.
+        Counting windows goes through the Accessibility API. macOS asks you to
+        allow Swab.app under Privacy & Security the first time.
+
+        The command was called autoquit before, and 'swab autoquit' still works.
 
         """
 }
