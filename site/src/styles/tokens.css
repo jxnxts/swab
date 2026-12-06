@@ -1,0 +1,112 @@
+/*
+ * The Swab design system. Every color, size, radius, shadow and timing on the
+ * page comes from here. DESIGN.md explains the choices.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Color. The hues come from the app icon and the stickers: navy, sea, white. */
+  --paper: #ffffff;
+  --mist: oklch(0.968 0.012 232); /* pale sea, section and inset surface */
+  --mist-2: oklch(0.935 0.022 228); /* a step deeper, for pills on mist */
+  --sea: oklch(0.86 0.05 218); /* the horizon behind the product shots */
+  --ink: oklch(0.21 0.055 262); /* navy ink, all text */
+  --ink-2: oklch(0.46 0.035 258); /* secondary text, 6.4:1 on paper */
+  --line: oklch(0.21 0.055 262 / 0.1);
+  --deep: oklch(0.2 0.062 262); /* the one dark section */
+  --deep-2: oklch(0.255 0.06 262);
+  --term: oklch(0.2 0.03 262); /* terminal windows */
+  --on-deep: oklch(0.97 0.008 232);
+  --on-deep-2: oklch(0.78 0.03 240);
+  --on-deep-line: oklch(0.97 0.008 232 / 0.14);
+  --accent: oklch(0.58 0.2 258); /* the blue of the Clean up button */
+  --accent-soft: oklch(0.58 0.2 258 / 0.12);
+
+  /* Space, on a 4px base. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  --nav: 76px;
+  --gut: 20px;
+  --gap: 12px;
+  --section: 88px;
+
+  /* Radius. Pills for controls, soft corners for surfaces. An inset inside a
+     card is its own surface, so it keeps its own radius. */
+  --r-pill: 999px;
+  --r-xl: 32px;
+  --r-lg: 28px;
+  --r-md: 18px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+
+  /* Type. One family at two widths: condensed for display, normal for text. */
+  --sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --t-hero: clamp(52px, 8vw, 124px);
+  --t-h2: clamp(34px, 4.3vw, 64px);
+  --t-statement: clamp(26px, min(7.6vw, 4.2svh), 34px);
+  --t-h3: 21px;
+  --t-lead: 18px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-mono: 13px;
+
+  --display-stretch: 82%;
+  --display-weight: 600;
+  --display-track: -0.035em;
+
+  /* Elevation. Layered and tinted with the ink, never pure black. */
+  --ring: 0 0 0 1px oklch(0.21 0.055 262 / 0.07);
+  --shadow-1: var(--ring), 0 1px 2px -1px oklch(0.21 0.055 262 / 0.1),
+    0 2px 6px oklch(0.21 0.055 262 / 0.04);
+  --shadow-2: var(--ring), 0 2px 4px -2px oklch(0.21 0.055 262 / 0.1),
+    0 14px 28px -10px oklch(0.21 0.055 262 / 0.14);
+  --shadow-3: 0 10px 20px -10px oklch(0.21 0.055 262 / 0.22),
+    0 36px 72px -28px oklch(0.21 0.055 262 / 0.36);
+  --shadow-sticker: drop-shadow(0 0.05em 0.05em oklch(0.21 0.055 262 / 0.18))
+    drop-shadow(0 0.12em 0.18em oklch(0.21 0.055 262 / 0.16));
+
+  /* Motion. Things enter on ease-out and move across the screen on ease-in-out. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-swap: cubic-bezier(0.2, 0, 0, 1);
+  --d-press: 150ms;
+  --d-fast: 180ms;
+  --d-base: 300ms;
+  --d-enter: 600ms;
+  --d-wipe: 900ms;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gut: 40px;
+    --gap: 20px;
+    --t-lead: 20px;
+    --t-h3: 22px;
+    --t-statement: clamp(25px, min(3.75vw, 6svh), 56px);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section: 136px;
+    --gap: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --gut: 72px;
+  }
+}

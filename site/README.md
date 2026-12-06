@@ -22,11 +22,11 @@ npm run dev        # http://localhost:5173
 ## How it is built
 
 - **Vite 8 and TypeScript, no framework.** The page is plain HTML in `index.html`, so it reads in full without JavaScript.
-- **CSS by hand** in `src/styles/main.css`: one set of tokens for color, type, spacing and radius at the top of the file.
-- **[Motion](https://motion.dev)** for the three things that move by script: the tab indicator and the typed command in the hero, and the statement that turns from grey to ink as it scrolls past. The hero entrance is CSS. All of it stops under `prefers-reduced-motion`.
-- **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages, so the page makes no request to another host. Both are under the SIL Open Font License.
+- **CSS by hand.** `src/styles/tokens.css` holds every color, size, radius, shadow and timing. `src/styles/main.css` holds the components. [DESIGN.md](DESIGN.md) explains the system: color, type, stickers and motion.
+- **[Motion](https://motion.dev)** for what moves by script: the hero tabs, which take turns on their own until you pick one, and the command each one types, the pinned statement where the clutter piles up and a sponge wipes it away, the reveals as sections come into view, and the questions that open and close. The hero entrance is CSS. Under `prefers-reduced-motion`, and without JavaScript, everything sits in its final place.
+- **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages, so the page makes no request to another host. Instrument Sans is the variable file with the width axis: titles use it condensed, text uses it at normal width. Both are under the SIL Open Font License.
 
-The whole page is about 215 KB over the wire, and more than half of that is the panel screenshot.
+The whole page is about 445 KB over the wire. The panel screenshot is 119 KB of that, the two Instrument Sans files are 120 KB, and the stickers are 110 KB.
 
 ## Where the content comes from
 
@@ -48,17 +48,26 @@ The alt text says "The Swab panel, open from the menu bar." and names nothing in
 
 ## Deploy
 
-`npm run build` writes a static site to `site/dist`. The production site is published at the root of `https://swab.jonatassoares.com/`.
+The production site is at `https://swab.jonatassoares.com/`, served by the Cloudflare Pages project `swab`. Its other address is `https://swab-6zm.pages.dev/`.
 
-`.github/workflows/site.yml` builds the site on every pull request and push that touches it. Its deploy job publishes to GitHub Pages and is off until you turn Pages on:
+To publish, build and upload `dist`:
 
-1. In the repository, open Settings, then Pages, and choose **GitHub Actions** as the source.
-2. Run the **Site** workflow by hand from the Actions tab, or set the repository variable `SITE_AUTODEPLOY` to `true` to publish on every push to `main`.
+```sh
+npm run build
+npx wrangler pages deploy dist --project-name swab --branch main
+```
+
+Wrangler asks you to log in the first time. `--branch main` makes it the production deployment. Any other branch name gives a preview address and leaves production alone.
+
+The domain is a `CNAME` record at the DNS host of `jonatassoares.com`, from `swab` to `swab-6zm.pages.dev`. `public/_headers` tells Cloudflare to cache the hashed files in `assets/` for a year.
+
+`.github/workflows/site.yml` builds the site on every pull request and push that touches it, as a check. Its deploy job targets GitHub Pages and stays off. `public/CNAME` is there for that job.
 
 Link previews need absolute addresses. Production uses `VITE_SITE_URL=https://swab.jonatassoares.com/` in `.env`.
 
 ## Images
 
 - `src/assets/horizon-*.avif` and `.webp`: the ground behind the terminal and the panel. Generated with Magnific for this page and cropped to the horizon.
+- `src/assets/stickers/*.webp`: the mop, the sponge and the small objects set inside the text. Generated with Magnific for this page as one set, cut out on a transparent background, and exported at 256px for inline use and 720px for the large ones. DESIGN.md has the rules for adding one.
 - `src/assets/icon-256.webp` and `public/*.png`: the app icon, from `Resources/AppIcon.icns`.
-- `public/og.png`: the link preview, a copy of `docs/cover.png`.
+- `public/og.png`: the link preview, a copy of `docs/cover.png`. `docs/cover.html` is its source and says how to render it.
