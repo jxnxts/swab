@@ -1,0 +1,810 @@
+/* The Swab panel, drawn in HTML and SVG from Sources/SwabApp/PanelView.swift
+   and PanelComponents.swift: the same spacing steps, radii, type sizes and
+   system colors, in the dark appearance. src/panel.ts runs it.
+
+   Every length is a multiple of --u, one point of the real panel. The panel is
+   350 points wide, so a narrower container only has to set a smaller --u. */
+
+.swp {
+  --p-bg: #1e1e1e;
+  --p-1: rgb(255 255 255 / 0.86);
+  --p-2: rgb(255 255 255 / 0.55);
+  --p-fill: rgb(255 255 255 / 0.1);
+  --p-box: rgb(255 255 255 / 0.045);
+  --p-blue: #0a84ff;
+  --p-green: #32d74b;
+  --p-orange: #ff9f0a;
+  --p-red: #ff453a;
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 12);
+  box-sizing: border-box;
+  width: calc(var(--u, 1px) * 350);
+  padding: calc(var(--u, 1px) * 16);
+  border-radius: calc(var(--u, 1px) * 14);
+  background: var(--p-bg);
+  color: var(--p-1);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+  font-size: calc(var(--u, 1px) * 13);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.11),
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    var(--shadow-3);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.swp *,
+.swp *::before,
+.swp *::after {
+  box-sizing: border-box;
+}
+
+:where(.swp) button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.swp button:focus-visible {
+  outline: calc(var(--u, 1px) * 3) solid rgb(10 132 255 / 0.6);
+  outline-offset: calc(var(--u, 1px) * 1);
+}
+
+.swp [hidden] {
+  display: none !important;
+}
+
+.swp svg {
+  display: block;
+  flex: none;
+}
+
+.swp-cap {
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+}
+
+/* Header */
+
+.swp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--u, 1px) * 24);
+}
+
+.swp__name {
+  font-size: calc(var(--u, 1px) * 13);
+  font-weight: 700;
+}
+
+.swp__gear {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u, 1px) * 24);
+  height: calc(var(--u, 1px) * 24);
+  color: var(--p-2);
+}
+
+.swp__gear svg {
+  width: calc(var(--u, 1px) * 15);
+  height: calc(var(--u, 1px) * 15);
+}
+
+/* The three gauges */
+
+.swp__tiles {
+  display: flex;
+  gap: calc(var(--u, 1px) * 6);
+}
+
+.swp-tile {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u, 1px) * 4);
+  padding: calc(var(--u, 1px) * 8) 0;
+  border-radius: calc(var(--u, 1px) * 10);
+  transition: background-color 160ms ease-out;
+}
+
+.swp-tile[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.075);
+}
+
+.swp-tile__name {
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+  transition: color 160ms ease-out;
+}
+
+.swp-tile[aria-pressed='true'] .swp-tile__name {
+  color: var(--p-1);
+}
+
+.swp-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u, 1px) * 44);
+  height: calc(var(--u, 1px) * 44);
+}
+
+.swp-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.swp-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.swp-ring__track {
+  stroke: rgb(255 255 255 / 0.13);
+}
+
+.swp-ring__bar {
+  stroke: var(--tint);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition:
+    stroke-dashoffset 200ms ease-out,
+    stroke 200ms ease-out;
+}
+
+.swp-ring b {
+  position: relative;
+  font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: calc(var(--u, 1px) * 11);
+  font-weight: 600;
+}
+
+/* Grouped boxes, in the style of System Settings */
+
+.swp-box {
+  border-radius: calc(var(--u, 1px) * 10);
+  background: var(--p-box);
+}
+
+.swp-detail {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 6);
+  padding: calc(var(--u, 1px) * 12);
+}
+
+.swp-detail__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--u, 1px) * 8);
+  font-size: calc(var(--u, 1px) * 11);
+  white-space: nowrap;
+}
+
+.swp-detail__row span:first-child {
+  font-weight: 500;
+}
+
+.swp-spark {
+  width: 100%;
+  height: calc(var(--u, 1px) * 30);
+  overflow: hidden;
+}
+
+.swp-spark__base {
+  stroke: var(--p-fill);
+  stroke-width: 1;
+}
+
+.swp-spark__fill {
+  fill: var(--tint);
+  opacity: 0.12;
+}
+
+.swp-spark__line {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swp-detail__sub {
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+  white-space: nowrap;
+}
+
+/* Clean up and Free memory */
+
+.swp__actions {
+  display: flex;
+  gap: calc(var(--u, 1px) * 8);
+}
+
+.swp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u, 1px) * 6);
+  height: calc(var(--u, 1px) * 28);
+  padding: 0 calc(var(--u, 1px) * 14);
+  border-radius: calc(var(--u, 1px) * 14);
+  background: rgb(255 255 255 / 0.1);
+  font-size: calc(var(--u, 1px) * 13);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.12);
+  transition:
+    scale 120ms ease-out,
+    filter 120ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.swp-btn--prom {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  background: var(--p-blue);
+  color: #fff;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.28);
+}
+
+.swp-btn--danger {
+  background: var(--p-red);
+  color: #fff;
+}
+
+.swp-btn--small {
+  height: calc(var(--u, 1px) * 20);
+  padding: 0 calc(var(--u, 1px) * 9);
+  border-radius: calc(var(--u, 1px) * 10);
+  font-size: calc(var(--u, 1px) * 11);
+}
+
+.swp-btn__size {
+  font-size: calc(var(--u, 1px) * 12);
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.swp-btn[aria-disabled='true'] {
+  opacity: 0.4;
+}
+
+.swp-btn:active,
+.swp .is-pressed {
+  scale: 0.97;
+  filter: brightness(1.15);
+}
+
+/* The question before a cleanup */
+
+.swp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 8);
+  padding: calc(var(--u, 1px) * 12);
+}
+
+.swp-confirm__title {
+  font-size: calc(var(--u, 1px) * 11);
+  font-weight: 600;
+}
+
+.swp-confirm__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 4);
+  font-size: calc(var(--u, 1px) * 10);
+}
+
+.swp-confirm__list div {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u, 1px) * 8);
+}
+
+.swp-confirm__list span:last-child {
+  color: var(--p-2);
+}
+
+.swp-confirm__end {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--u, 1px) * 8);
+}
+
+.swp-confirm .swp-btn {
+  height: calc(var(--u, 1px) * 22);
+  padding: 0 calc(var(--u, 1px) * 11);
+  border-radius: calc(var(--u, 1px) * 11);
+}
+
+/* What is happening, or what just happened */
+
+.swp__status {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u, 1px) * 6);
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+}
+
+.swp-spin {
+  width: calc(var(--u, 1px) * 12);
+  height: calc(var(--u, 1px) * 12);
+  color: var(--p-2);
+  animation: swp-spin 0.8s steps(8) infinite;
+}
+
+.swp-spin--mini {
+  width: calc(var(--u, 1px) * 10);
+  height: calc(var(--u, 1px) * 10);
+}
+
+@keyframes swp-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Sections: one open at a time */
+
+.swp__sections {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 4);
+}
+
+.swp-sec__head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u, 1px) * 6);
+  min-height: calc(var(--u, 1px) * 24);
+}
+
+.swp-sec__btn {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u, 1px) * 6);
+  min-height: calc(var(--u, 1px) * 24);
+  font-size: calc(var(--u, 1px) * 11);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.swp-sec__btn svg {
+  width: calc(var(--u, 1px) * 12);
+  height: calc(var(--u, 1px) * 9);
+  color: var(--p-2);
+  transition: rotate 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.swp-sec.is-open .swp-sec__btn svg {
+  rotate: 90deg;
+}
+
+.swp-sec__trail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+  white-space: nowrap;
+}
+
+.swp-sec__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.swp-sec.is-open .swp-sec__body {
+  grid-template-rows: 1fr;
+}
+
+.swp-sec__in {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 4);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.swp-sec.is-open .swp-sec__in {
+  opacity: 1;
+  transition-delay: 80ms;
+}
+
+.swp-note {
+  margin: calc(var(--u, 1px) * 4) 0;
+  padding-left: calc(var(--u, 1px) * 18);
+  font-size: calc(var(--u, 1px) * 10);
+  line-height: 1.3;
+  color: var(--p-2);
+}
+
+.swp-icon-btn {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u, 1px) * 24);
+  height: calc(var(--u, 1px) * 24);
+  color: var(--p-2);
+}
+
+.swp-icon-btn svg {
+  width: calc(var(--u, 1px) * 12);
+  height: calc(var(--u, 1px) * 12);
+}
+
+/* The Memory and CPU picker over the process list */
+
+.swp-seg {
+  display: flex;
+  padding: calc(var(--u, 1px) * 1.5);
+  border-radius: calc(var(--u, 1px) * 10);
+  background: var(--p-fill);
+  font-size: calc(var(--u, 1px) * 11);
+  color: var(--p-1);
+}
+
+.swp-seg button {
+  padding: calc(var(--u, 1px) * 2.5) calc(var(--u, 1px) * 9);
+  border-radius: calc(var(--u, 1px) * 8.5);
+  transition: background-color 160ms ease-out;
+}
+
+.swp-seg button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.2);
+  font-weight: 500;
+}
+
+/* Rows */
+
+.swp-list {
+  padding: calc(var(--u, 1px) * 4);
+}
+
+.swp-list--scroll {
+  max-height: calc(var(--u, 1px) * 180);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.swp-list--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.swp-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u, 1px) * 8);
+  border-radius: calc(var(--u, 1px) * 6);
+  transition:
+    background-color 120ms ease-out,
+    opacity 260ms ease-out,
+    height 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.swp-row--proc {
+  height: calc(var(--u, 1px) * 28);
+  padding: 0 calc(var(--u, 1px) * 4) 0 calc(var(--u, 1px) * 8);
+}
+
+.swp-row--tall {
+  min-height: calc(var(--u, 1px) * 36);
+  padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 8);
+}
+
+.swp-row.is-leaving {
+  height: 0;
+  min-height: 0;
+  padding-block: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.swp-row__icon {
+  width: calc(var(--u, 1px) * 18);
+  height: calc(var(--u, 1px) * 18);
+  flex: none;
+}
+
+.swp-row__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 2);
+}
+
+.swp-row__text > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.swp-row__value {
+  flex: none;
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+}
+
+.swp-row__value.is-on {
+  color: var(--p-1);
+}
+
+.swp-x {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u, 1px) * 24);
+  height: calc(var(--u, 1px) * 24);
+  color: var(--p-2);
+  opacity: 0.55;
+  transition: opacity 120ms ease-out;
+}
+
+.swp-x svg {
+  width: calc(var(--u, 1px) * 13);
+  height: calc(var(--u, 1px) * 13);
+}
+
+.swp-list__label {
+  padding: calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 12) 0;
+  font-size: calc(var(--u, 1px) * 10);
+  color: var(--p-2);
+  text-align: right;
+}
+
+.swp-empty {
+  padding: calc(var(--u, 1px) * 12);
+  font-size: calc(var(--u, 1px) * 10);
+  line-height: 1.3;
+  color: var(--p-2);
+}
+
+/* The two rules of Quit unused apps */
+
+.swp-rules {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u, 1px) * 8);
+  padding: calc(var(--u, 1px) * 8) calc(var(--u, 1px) * 12);
+}
+
+.swp-rule {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u, 1px) * 8);
+  min-height: calc(var(--u, 1px) * 24);
+}
+
+.swp-rule > span:first-child {
+  flex: 1 1 auto;
+}
+
+.swp-pop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u, 1px) * 8);
+  min-width: calc(var(--u, 1px) * 99);
+  height: calc(var(--u, 1px) * 20);
+  padding: 0 calc(var(--u, 1px) * 6) 0 calc(var(--u, 1px) * 9);
+  border-radius: calc(var(--u, 1px) * 6);
+  background: var(--p-fill);
+  font-size: calc(var(--u, 1px) * 11);
+  transition: opacity 200ms ease-out;
+}
+
+.swp-pop svg {
+  width: calc(var(--u, 1px) * 8);
+  height: calc(var(--u, 1px) * 11);
+  color: var(--p-2);
+}
+
+.swp-pop[aria-disabled='true'] {
+  opacity: 0.4;
+}
+
+/* Switches, in the shape macOS 26 gives them */
+
+.swp-sw {
+  position: relative;
+  flex: none;
+  display: block;
+  width: calc(var(--u, 1px) * 44);
+  height: calc(var(--u, 1px) * 20);
+  border-radius: calc(var(--u, 1px) * 10);
+  background: rgb(255 255 255 / 0.16);
+  transition: background-color 220ms ease-out;
+}
+
+.swp-sw i {
+  position: absolute;
+  top: calc(var(--u, 1px) * 2.5);
+  left: calc(var(--u, 1px) * 2.5);
+  width: calc(var(--u, 1px) * 26);
+  height: calc(var(--u, 1px) * 15);
+  border-radius: calc(var(--u, 1px) * 7.5);
+  background: rgb(228 228 230);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition:
+    translate 260ms cubic-bezier(0.3, 1.3, 0.5, 1),
+    background-color 220ms ease-out;
+}
+
+.swp-sw[aria-checked='true'] {
+  background: var(--p-blue);
+}
+
+.swp-sw[aria-checked='true'] i {
+  translate: calc(var(--u, 1px) * 13) 0;
+  background: rgb(222 236 255);
+}
+
+.swp-sw--mini {
+  width: calc(var(--u, 1px) * 36);
+  height: calc(var(--u, 1px) * 16);
+  border-radius: calc(var(--u, 1px) * 8);
+}
+
+.swp-sw--mini i {
+  top: calc(var(--u, 1px) * 2);
+  left: calc(var(--u, 1px) * 2);
+  width: calc(var(--u, 1px) * 21);
+  height: calc(var(--u, 1px) * 12);
+  border-radius: calc(var(--u, 1px) * 6);
+}
+
+.swp-sw--mini[aria-checked='true'] i {
+  translate: calc(var(--u, 1px) * 11) 0;
+}
+
+/* Hover, for a real pointer only */
+
+@media (hover: hover) and (pointer: fine) {
+  .swp-tile:not([aria-pressed='true']):hover {
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  .swp-row:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .swp-row:hover .swp-x,
+  .swp-x:hover {
+    opacity: 1;
+  }
+
+  .swp-btn:not([aria-disabled='true']):hover {
+    filter: brightness(1.1);
+  }
+
+  .swp-icon-btn:hover,
+  .swp-sec__btn:hover svg {
+    color: var(--p-1);
+  }
+}
+
+/* The pointer that shows the panel in use, until a visitor takes over. */
+
+.swp-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: calc(var(--u, 1px) * 17);
+  height: calc(var(--u, 1px) * 24);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+  transition:
+    transform 680ms cubic-bezier(0.5, 0, 0.15, 1),
+    opacity 260ms ease-out;
+}
+
+.swp-cursor.is-on {
+  opacity: 1;
+}
+
+.swp-cursor svg {
+  width: 100%;
+  height: 100%;
+  transition: scale 120ms ease-out;
+  transform-origin: 20% 10%;
+}
+
+.swp-cursor.is-down svg {
+  scale: 0.86;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swp *,
+  .swp *::before,
+  .swp *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Next to the terminal
+
+   In the hero the panel hangs beside the terminal, and the stage decides how
+   tall it may be. On a tall stage the panel ends above the edge of the stage
+   and the open list scrolls inside it, so the three sections stay in view. On
+   a short stage it runs off the edge, the way the terminal does. */
+
+.stage__panel .swp > *,
+.stage__panel .swp-sec,
+.stage__panel .swp-sec__head,
+.stage__panel .swp-sec__in > * {
+  flex: none;
+}
+
+.stage__panel .swp__sections {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.stage__panel .swp-sec.is-open {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage__panel .swp-sec.is-open .swp-sec__body {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.stage__panel .swp-sec__in > .swp-box:last-child {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.stage__panel .swp-sec__in > .swp-box:last-child::-webkit-scrollbar {
+  display: none;
+}
+
+.stage__panel .swp-box.is-clipped {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--u, 1px) * 22), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--u, 1px) * 22), transparent);
+}
+
+@container stage (min-height: 480px) {
+  .stage__panel .swp {
+    max-height: calc(100cqh - 24px);
+  }
+}
+
+@container stage (max-height: 479.98px) {
+  .stage__panel .swp {
+    min-height: calc(100cqh + 32px);
+  }
+}

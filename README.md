@@ -207,6 +207,14 @@ The rules are in [`Safety.swift`](Sources/SwabCore/Safety.swift), and the tests 
 
 Nothing you made. The default categories hold files that apps and tools rebuild or download again. The cost is time. The next Xcode build starts from zero, and the next `npm install` downloads its packages again. The categories that are off by default cost more to get back. Models and browsers are large downloads, and the Trash is gone for good.
 
+### Can I undo a cleanup?
+
+No. Swab deletes the files and does not move them to the Trash. Run `swab clean --dry-run` first. It lists what a cleanup would delete and deletes nothing.
+
+### Does Swab uninstall apps or delete `node_modules`?
+
+No. Swab does not uninstall apps, and it does not look inside your projects. It cleans the folders of its catalog, such as the npm cache in your home folder, and leaves the `node_modules` of a project alone.
+
 ### Why does Swab ask for my password?
 
 Two things need root: `swab purge`, because the `purge` tool in macOS does, and the `system-queue` category, because only root can read that folder. In a terminal Swab asks through `sudo`. Without a terminal it shows the macOS password dialog. Nothing else asks.
