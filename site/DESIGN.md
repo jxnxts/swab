@@ -112,4 +112,4 @@ Rules:
 - Sentences are short and say what the command does. No slogans.
 - No em dashes. Use a full stop or a comma.
 - Commands, flags and paths are in mono.
-- One name per thing: "Install with Homebrew" is the same label in the nav, the hero and the closing card.
+- One name per thing: "Install with Homebrew" is the same label in the nav, the hero and the closing card. The disk image is "Download the app" on a button and "Download Swab.dmg" where the file is named.

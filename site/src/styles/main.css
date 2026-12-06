@@ -255,7 +255,8 @@ output {
   transition: background-size var(--d-base) var(--ease-out);
 }
 
-.link .i {
+.link .i,
+.btn .i--down {
   transition: translate var(--d-fast) var(--ease-out);
 }
 
@@ -282,6 +283,12 @@ output {
   .link:hover .i,
   a.card:hover .link .i {
     translate: 2px -2px;
+  }
+
+  /* A download arrow moves the way the file does. */
+  .link:hover .i--down,
+  .btn:hover .i--down {
+    translate: 0 2px;
   }
 
   .nav__links a:hover,

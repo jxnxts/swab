@@ -2,14 +2,39 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  flow:
+    name: Branch and version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: The version is the same in every file
+        run: ./scripts/release.sh check
+      # CONTRIBUTING.md has the flow: main only takes a release or a hotfix.
+      - name: Only release and hotfix branches go into main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/*|hotfix/*) ;;
+            *)
+              echo "::error::$HEAD_REF cannot go into main. Open the pull request into develop."
+              exit 1
+              ;;
+          esac
+
   macos:
     name: Build and test on macOS
     runs-on: macos-15
@@ -26,6 +51,8 @@ jobs:
         run: |
           plutil -lint build/Swab.app/Contents/Info.plist
           codesign --verify build/Swab.app
+          # The command rides inside the app, for the disk image and the cask.
+          build/Swab.app/Contents/Helpers/swab --version
           # The Portuguese table made it into the bundle, accents intact.
           plutil -p build/Swab.app/Contents/Resources/pt-BR.lproj/Localizable.strings | grep -q '"Memory" => "Memória"'
           plutil -p build/Swab.app/Contents/Resources/pt-BR.lproj/InfoPlist.strings | grep -q NSAppleEventsUsageDescription
