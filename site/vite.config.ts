@@ -50,7 +50,7 @@ function panelImage(): Plugin {
   };
 }
 
-// The site is published at the root of https://swab.jonatassoares.com/.
+// The site is published at the root of https://swab.jonatas.sh/.
 export default defineConfig({
   base: '/',
   plugins: [panelImage()],

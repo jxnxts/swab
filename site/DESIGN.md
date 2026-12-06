@@ -68,15 +68,38 @@ Rules:
 - Only the mop and the sponge appear large. They are the brand.
 - New stickers must match the set: soft clay render, navy, white and sea blue with one warm color, lit from the top left, transparent background. Export at 256px for inline use and 720px for art, as WebP.
 
+## The panel
+
+The menu bar panel on the page is not a screenshot. It is drawn in HTML and SVG from the SwiftUI sources of the app, `Sources/SwabApp/PanelView.swift` and `PanelComponents.swift`, and it works: the gauges tick, the sections open, the switches switch, and Clean up asks before it deletes. `src/panel.ts` runs it and `src/styles/panel.css` draws it.
+
+- **Same measures as the app.** Spacing steps of 4, 6, 8, 12 and 16, radius 10 for boxes and 6 for rows, a 44 point ring with a 4 point line, system type at 13, 11 and 10 points, and the system colors of the dark appearance. When the app changes, change these with it.
+- **One unit.** Every length is a multiple of `--u`, one point of the real panel. In a narrow card `--u` shrinks and the whole panel shrinks with it.
+- **Same numbers as the terminal.** The panel shows the Mac of the hero terminal: 18% CPU, 6.1 GB of 15 GB, 47.1 GB free of 343.1 GB, and 403 MB to clean. In the hero it follows the tabs. A dry run measures, a cleanup deletes, a status check shows the CPU.
+- **Same words as the app.** Every string in the panel is a string of the app, from the same sources.
+- **The stage sets its height in the hero.** Next to the terminal the panel keeps one section open, and its top edge is on the line of the terminal's. On a tall stage it ends 24 pixels above the edge of the stage and the open list scrolls inside it, so the three sections stay in view. On a short stage it runs off the edge, as the terminal always does. It is never a short card over empty water, and never cut in the middle by accident.
+- **A pointer shows it in use.** In the feature card a pointer clicks through the panel until the visitor does. It waits while the pointer is over the panel or the panel is off screen, and it stops for good at the first click or key.
+- The app icons in its lists are small drawings made for this page, not the icons of the apps.
+
+## Logos
+
+The marks next to the names of tools, on the clutter chips and in the list of categories, come from [logo.dev](https://logo.dev) and load from `img.logo.dev`. They are the only requests the page makes to another host.
+
+- A mark stands next to the name of its tool and never replaces it, so its `alt` is empty. If one fails to load, the script removes it and the name stays.
+- Marks are 16 or 18 pixels, on a white tile with rounded corners. They keep their own colors, and nothing else on the page takes a color from them.
+- No tool mark in a title, a button or the nav.
+
+The nav has one mark of its own, GitHub's, drawn inline in the ink color. It stands in place of the word, so its link has an `aria-label`.
+
 ## Motion
 
-Motion says one thing: something gets wiped clean. There are three kinds, and the page does not add a fourth.
+Motion says one thing: something gets wiped clean. There are four kinds, and the page does not add a fifth.
 
 | Kind | Where | How |
 | --- | --- | --- |
 | Pinned scrub | The statement | Scroll position drives it. Words light up, chips appear, then the sponge crosses and pushes the chips off |
 | Enter | Titles, cards, rows, the closing card | Runs once when the element comes into view. Titles rise word by word, cards rise out of a 4px blur, the closing card wipes in from the left |
-| Parallax | The stage, the floating sponge, the mop | A few percent of travel tied to scroll |
+| Parallax | The stage, the floating sponge, the mop | A few percent of travel tied to scroll. The terminal and the panel travel the same distance, so their top edges stay on one line |
+| Live | The panel | A reading a second, as in the app. The chart slides one step, the rings follow, a countdown runs |
 
 Timing and easing are tokens:
 
@@ -97,9 +120,11 @@ Rules:
 
 | Component | Class | Notes |
 | --- | --- | --- |
-| Nav | `.nav` | A floating pill. Gains a shadow after 12px of scroll |
+| Nav | `.nav` | A floating pill. Gains a shadow after 12px of scroll. The GitHub link is the mark alone, `.nav__icon` |
 | Button | `.btn`, `.btn--primary`, `.btn--secondary` | 52px tall pill. `.btn--nav` is the small one, `.btn--xl` the large one. One label per action across the page |
 | Stage | `.stage` | The horizon with the tabs, the terminal and the panel |
+| Panel | `.swp` | The Swab panel, working. See "The panel" |
+| Mark | `.lg` | A tool's logo next to its name |
 | Statement | `.statement` | The pinned scene |
 | Card | `.card` | Bento cell. A soft light follows the pointer |
 | Never chip | `.never` | The list of what Swab does not delete |

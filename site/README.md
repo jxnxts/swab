@@ -24,9 +24,10 @@ npm run dev        # http://localhost:5173
 - **Vite 8 and TypeScript, no framework.** The page is plain HTML in `index.html`, so it reads in full without JavaScript.
 - **CSS by hand.** `src/styles/tokens.css` holds every color, size, radius, shadow and timing. `src/styles/main.css` holds the components. [DESIGN.md](DESIGN.md) explains the system: color, type, stickers and motion.
 - **[Motion](https://motion.dev)** for what moves by script: the hero tabs, which take turns on their own until you pick one, and the command each one types, the pinned statement where the clutter piles up and a sponge wipes it away, the reveals as sections come into view, and the questions that open and close. The hero entrance is CSS. Under `prefers-reduced-motion`, and without JavaScript, everything sits in its final place.
-- **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages, so the page makes no request to another host. Instrument Sans is the variable file with the width axis: titles use it condensed, text uses it at normal width. Both are under the SIL Open Font License.
+- **The panel is code.** The Swab panel in the hero and in the feature card is HTML and SVG, drawn from the SwiftUI sources of the app and run by `src/panel.ts`. It shows the same numbers as the terminal next to it, and it answers clicks. [DESIGN.md](DESIGN.md) says how it is kept in step with the app.
+- **Instrument Sans and DM Mono**, self-hosted from the `@fontsource` packages. The only requests to another host are the logos of the tools named on the page, which come from [logo.dev](https://logo.dev). Instrument Sans is the variable file with the width axis: titles use it condensed, text uses it at normal width. Both are under the SIL Open Font License.
 
-The whole page is about 445 KB over the wire. The panel screenshot is 119 KB of that, the two Instrument Sans files are 120 KB, and the stickers are 110 KB.
+The whole page is about 445 KB over the wire. The two Instrument Sans files are 120 KB of that, and the stickers are 110 KB. The logos are a few kilobytes each and load as they come into view.
 
 ## Where the content comes from
 
@@ -36,21 +37,23 @@ If a command, a flag or a cleanup category changes, change it here too. `rg -n "
 
 The download links point at `releases/latest/download/Swab.dmg`, which GitHub sends to the newest release. They need no change when a version ships.
 
-## Swap the panel screenshot
+## The panel and its screenshot
 
-The page shows the menu bar panel in two places, and both read one file: `docs/panel.png` in the repository root, the same screenshot the main README uses. The build copies it and reads its size, so nothing in `site/` has to change.
+The page draws the panel in code, so a change to the app's panel is a change to `src/panel.ts` and `src/styles/panel.css`. The strings, the sizes and the colors there are copied from `Sources/SwabApp`.
 
-To update it, replace `docs/panel.png` with a new screenshot taken at 2x. Any height works. To try another file without replacing that one:
+`docs/panel.png`, the screenshot the main README uses, is what the feature card shows when the script does not run. The build copies it and reads its size. To try another file:
 
 ```sh
 PANEL_IMAGE=/path/to/new-panel.png npm run dev
 ```
 
-The alt text says "The Swab panel, open from the menu bar." and names nothing inside the panel, so it holds when the panel changes.
+## Logos
+
+The marks come from logo.dev by domain, such as `https://img.logo.dev/npmjs.com`. The `token` in those addresses is a publishable key, which logo.dev means to be public. To change it, replace it in `index.html`. To limit it to this site, turn on "Allowed domains only" in the logo.dev dashboard.
 
 ## Deploy
 
-The production site is at `https://swab.jonatassoares.com/`, served by the Cloudflare Pages project `swab`. Its other address is `https://swab-6zm.pages.dev/`.
+The production site is at `https://swab.jonatas.sh/`, served by the Cloudflare Pages project `swab`. Its other addresses are `https://swab-6zm.pages.dev/` and the earlier `https://swab.jonatassoares.com/`, which serve the same files.
 
 To publish, build and upload `dist`:
 
@@ -61,11 +64,11 @@ npx wrangler pages deploy dist --project-name swab --branch main
 
 Wrangler asks you to log in the first time. `--branch main` makes it the production deployment. Any other branch name gives a preview address and leaves production alone.
 
-The domain is a `CNAME` record at the DNS host of `jonatassoares.com`, from `swab` to `swab-6zm.pages.dev`. `public/_headers` tells Cloudflare to cache the hashed files in `assets/` for a year.
+The domain is a `CNAME` record in the Cloudflare zone of `jonatas.sh`, from `swab` to `swab-6zm.pages.dev`. `public/_headers` tells Cloudflare to cache the hashed files in `assets/` for a year.
 
 `.github/workflows/site.yml` builds the site on every pull request and push that touches it, as a check. Its deploy job targets GitHub Pages and stays off. `public/CNAME` is there for that job.
 
-Link previews need absolute addresses. Production uses `VITE_SITE_URL=https://swab.jonatassoares.com/` in `.env`.
+Link previews need absolute addresses. Production uses `VITE_SITE_URL=https://swab.jonatas.sh/` in `.env`.
 
 ## Images
 
