@@ -557,6 +557,12 @@ output {
   line-height: 0.96;
 }
 
+/* Two sentences, one to a line, so the type is smaller than one line would take. */
+.hero__title--two {
+  font-size: clamp(38px, 11.4vw, 100px);
+  line-height: 1;
+}
+
 .hero__title .word {
   display: inline-block;
   overflow: hidden;

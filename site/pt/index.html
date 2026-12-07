@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Swab: swab the deck. Limpe seu Mac pelo terminal</title>
+    <title>Swab: limpe seu Mac depois dos seus agentes de código</title>
     <meta
       name="description"
-      content="Swab the deck. O Swab é um comando e um app de barra de menus para macOS que libera espaço em disco e memória e encerra os apps que você deixou abertos. Código aberto, sob a licença MIT."
+      content="Swab the deck. O Swab é um comando e um app de barra de menus para macOS, de código aberto. Ele apaga versões antigas do Codex e do cursor-agent, sessões fechadas do Claude Code e caches de desenvolvimento, libera memória e encerra os apps que você deixou abertos."
     />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
@@ -19,10 +19,10 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Swab" />
-    <meta property="og:title" content="Swab: swab the deck." />
+    <meta property="og:title" content="Seus agentes criam. O Swab limpa." />
     <meta
       property="og:description"
-      content="Um comando e um app de barra de menus para macOS que libera espaço em disco e memória e encerra os apps que você deixou abertos."
+      content="Swab the deck. Um comando e um app de barra de menus para macOS, de código aberto, que limpa o que os agentes de código e as ferramentas de desenvolvimento deixam para trás, libera memória e encerra os apps que você deixou abertos."
     />
     <meta property="og:url" content="%VITE_SITE_URL%pt/" />
     <meta property="og:locale" content="pt_BR" />
@@ -102,15 +102,19 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="wrap hero__inner">
           <div class="hero__copy">
-            <h1 class="hero__title" id="hero-title">
-              <span class="word" style="--i: 0"><span>Swab</span></span>
+            <h1 class="hero__title hero__title--two" id="hero-title">
+              <span class="word" style="--i: 0"><span>Seus</span></span>
+              <span class="word" style="--i: 1"><span>agentes</span></span>
+              <span class="word" style="--i: 2"><span>criam.</span></span>
+              <br />
+              <span class="word" style="--i: 3"><span>O&nbsp;Swab</span></span>
               <img class="stk stk--pop" src="../src/assets/stickers/mop-256.webp" width="256" height="256" alt="" decoding="async" />
-              <span class="word" style="--i: 1"><span>the</span></span>
-              <span class="word" style="--i: 2"><span><em>deck.</em></span></span>
+              <span class="word" style="--i: 4"><span><em>limpa.</em></span></span>
             </h1>
             <p class="hero__lead rise" style="--i: 0">
-              O Swab é um comando e um app de barra de menus para macOS, de código aberto. Ele libera
-              espaço em disco e memória e encerra os apps que você deixou abertos.
+              O Swab é um comando e um app de barra de menus para macOS, de código aberto. Ele limpa
+              o que os agentes de código e as ferramentas de desenvolvimento deixam para trás, libera
+              memória e encerra os apps que você deixou abertos.
             </p>
             <div class="hero__actions rise" style="--i: 1">
               <a class="btn btn--primary" href="#install">Instalar com Homebrew</a>
@@ -676,6 +680,24 @@
               <p>
                 Não. O Swab não tem código de rede. Ele roda ferramentas locais, como
                 <code>docker</code> e <code>brew</code>, que podem usar a rede por conta própria.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>O Swab apaga minhas sessões do Claude Code ou do Codex?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                Não. O Swab nunca apaga nada dentro de <code>~/.claude</code> nem de
+                <code>~/.config</code>. Do Claude Code ele remove só as pastas temporárias de
+                sessões fechadas em <code>/private/tmp</code>. Uma sessão citada por um processo em
+                execução, ou alterada nas últimas 24 horas, fica. Do Codex e do cursor-agent ele
+                remove as versões antigas e mantém a que está em uso. Quando não consegue saber
+                qual está em uso, mantém todas.
               </p>
                 </div>
               </div>
