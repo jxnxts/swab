@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { seo } from './seo';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -53,7 +54,7 @@ function panelImage(): Plugin {
 // The site is published at the root of https://swab.jonatas.sh/.
 export default defineConfig({
   base: '/',
-  plugins: [panelImage()],
+  plugins: [panelImage(), seo()],
   server: { port: 5173, strictPort: false },
   preview: { port: 4173 },
   build: {
@@ -61,8 +62,13 @@ export default defineConfig({
     cssMinify: 'lightningcss',
     assetsInlineLimit: 2048,
     // Two pages: the English one at the root and the Portuguese one in pt/.
+    // 404.html is what the host serves, with status 404, for any other address.
     rollupOptions: {
-      input: { main: resolve(here, 'index.html'), pt: resolve(here, 'pt/index.html') },
+      input: {
+        main: resolve(here, 'index.html'),
+        pt: resolve(here, 'pt/index.html'),
+        notfound: resolve(here, '404.html'),
+      },
     },
   },
 });

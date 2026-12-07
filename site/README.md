@@ -55,6 +55,19 @@ The page draws the panel in code, so a change to the app's panel is a change to 
 PANEL_IMAGE=/path/to/new-panel.png npm run dev
 ```
 
+## Search and answer engines
+
+`seo.ts` is a build step. It writes what search engines and AI answer engines read besides the page, from the address in `.env` and from the pages themselves:
+
+- **Structured data** in the head of each page: the site, the app (free, MIT, macOS 14 or later, the version read from `Sources/SwabCore/SwabInfo.swift`) and the questions. The questions are read from the page, so the data cannot say something the page does not.
+- **`sitemap.xml`** with both pages, each pointing at the other language. The date is the day git last changed the page.
+- **`robots.txt`**, which lets every crawler in, names the crawlers of AI search and answer engines, and points at the sitemap.
+- **`llms.txt`**, made from `llms.txt` in this folder. It says in plain text what Swab is, how to install it, what it deletes and what it never deletes, and links to the docs. Edit it when a command or a cleanup category changes.
+
+`404.html` is the page for an address that does not exist. With it in the build, the host answers 404 instead of serving the home page with 200. `public/_headers` keeps the `pages.dev` copies of the site out of search.
+
+When a question is added to one page, add it to the other. The title is under 60 characters and the description under 160.
+
 ## Logos
 
 The marks come from logo.dev by domain, such as `https://img.logo.dev/npmjs.com`. The `token` in those addresses is a publishable key, which logo.dev means to be public. To change it, replace it in `index.html`. To limit it to this site, turn on "Allowed domains only" in the logo.dev dashboard.

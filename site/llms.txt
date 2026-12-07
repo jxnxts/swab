@@ -1,0 +1,60 @@
+# Swab
+
+> Swab is an open source command and menu bar app for macOS. It clears what coding agents and dev tools leave behind, frees memory, and quits the apps you left open. It is free under the MIT license and needs macOS 14 or later, on Apple silicon or Intel.
+
+Swab is written in Swift by Jonatas Soares. It has no network code. `swab clean` shows the size of each category and asks before it deletes, and `--dry-run` deletes nothing. It only removes files that are rebuilt when something needs them. Swab.app is not notarized by Apple yet, so macOS asks for confirmation the first time it opens.
+
+Install with Homebrew:
+
+```sh
+brew tap jxnxts/swab https://github.com/jxnxts/swab
+brew install --cask jxnxts/swab/swab
+```
+
+This installs Swab.app and the `swab` command. Leave out `--cask` to install only the command.
+
+The five commands:
+
+- `swab status`: CPU, memory, disk and battery, one line each.
+- `swab top`: what is using the most memory or CPU. An app and its helpers count as one entry.
+- `swab clean`: deletes caches, logs, Docker leftovers and old tool versions, after showing sizes and asking.
+- `swab purge`: flushes the file cache from memory.
+- `swab unused`: quits apps you have not used for a set time, or when their last window closes. Both rules are off until you turn them on.
+
+Every command prints JSON with `--json`. The exit status tells done from failed from cancelled. A command that deletes does not run unattended unless you pass `--yes`.
+
+What `swab clean` deletes by default:
+
+- `app-caches`: `~/Library/Caches`, except what belongs to Apple and iCloud.
+- `dev-caches`: the npm, yarn, bun, uv, pip, Poetry, Gradle, Cargo and node-gyp caches. It also runs `brew cleanup`.
+- `xcode`: DerivedData, simulator caches and previews.
+- `logs`: `~/Library/Logs`.
+- `docker`: build cache and images no container uses. Volumes are never touched.
+- `old-versions`: old releases of Codex and cursor-agent. The current one stays, and so does any that is running.
+- `claude-temp`: Claude Code sessions in `/private/tmp` that are closed and at least a day old.
+
+Off by default, cleaned only when named or with `--all`:
+
+- `tool-downloads`: Hugging Face models and the browsers Playwright and Puppeteer download.
+- `trash`: the Trash.
+- `system-queue`: `/private/var/dirs_cleaner`, where macOS queues old temporary files. It needs the admin password.
+
+Swab never deletes inside Documents, Desktop, Downloads, Pictures, Movies, Music, iCloud Drive, `~/Library/CloudStorage`, `~/Library/Application Support`, `~/Library/Containers`, `~/Library/Group Containers`, `~/Library/Preferences`, `~/Library/Keychains`, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, `~/.docker`, `~/.claude`, `~/.config` or `~/.nvm`. It does not uninstall apps and it does not delete `node_modules`.
+
+## Site
+
+- [Swab](%SITE_URL%): what Swab does, what it never deletes, and answers to common questions. In English.
+- [Swab em português](%SITE_URL%pt/): the same page in Brazilian Portuguese.
+
+## Documentation
+
+- [README](https://github.com/jxnxts/swab/blob/main/README.md): install, every command, every cleanup category and option, and the menu bar app.
+- [Agent skill](https://github.com/jxnxts/swab/blob/main/skills/swab/SKILL.md): teaches a coding agent to use the `swab` command.
+- [Changelog](https://github.com/jxnxts/swab/blob/main/CHANGELOG.md): what changed in each version.
+- [Releases](https://github.com/jxnxts/swab/releases): Swab.dmg for each version.
+- [License](https://github.com/jxnxts/swab/blob/main/LICENSE): MIT.
+
+## Optional
+
+- [Contributing](https://github.com/jxnxts/swab/blob/main/CONTRIBUTING.md): how to build, test and send a change.
+- [Issues](https://github.com/jxnxts/swab/issues): questions and bug reports.
