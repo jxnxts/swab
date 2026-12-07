@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Swab: clean up your Mac after your coding agents</title>
+    <title>Swab: the open source macOS cleaner for AI coding agents</title>
     <meta
       name="description"
-      content="Swab the deck. Swab is an open source macOS command and menu bar app. It clears old Codex and cursor-agent releases, closed Claude Code sessions and developer caches, frees memory, and quits the apps you left open."
+      content="Clean Claude Code temporary files, old Codex releases, developer caches and Docker leftovers. An open source macOS command and menu bar app."
     />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
@@ -19,6 +19,8 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Swab" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:title" content="Your agents build. Swab cleans up." />
     <meta
       property="og:description"
@@ -269,6 +271,50 @@
         </div>
       </section>
 
+      <section class="behind" aria-labelledby="behind-title">
+        <div class="wrap">
+          <h2 class="title" id="behind-title" data-split>What your agents leave behind</h2>
+          <div class="behind__grid" data-wave>
+            <article class="left">
+              <span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/claude.ai?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /></span>
+              <h3>Claude Code</h3>
+              <p>
+                Swab removes the temp folders of closed sessions in <code>/private/tmp</code>. It
+                never enters <code>~/.claude</code>.
+              </p>
+              <p class="left__ids"><code>claude-temp</code></p>
+            </article>
+            <article class="left">
+              <span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/openai.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/cursor.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /></span>
+              <h3>Codex and Cursor</h3>
+              <p>
+                Swab removes old releases of Codex and cursor-agent. The one in use stays, and so
+                does any that is running.
+              </p>
+              <p class="left__ids"><code>old-versions</code></p>
+            </article>
+            <article class="left">
+              <span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/docker.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/npmjs.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/astral.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /></span>
+              <h3>Builds and packages</h3>
+              <p>
+                Swab clears the Docker build cache and the images no container uses, and the npm,
+                yarn, bun, uv, pip, Gradle and Cargo caches. Docker volumes are never touched.
+              </p>
+              <p class="left__ids"><code>docker</code><code>dev-caches</code></p>
+            </article>
+            <article class="left">
+              <span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/huggingface.co?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /><img class="lg" src="https://img.logo.dev/playwright.dev?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /></span>
+              <h3>Models and browsers</h3>
+              <p>
+                Hugging Face models and the browsers Playwright and Puppeteer download stay until
+                you ask. Name the category or pass <code>--all</code>.
+              </p>
+              <p class="left__ids"><code>tool-downloads</code></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section class="features" id="features" aria-labelledby="features-title">
         <div class="wrap">
           <h2 class="title" id="features-title" data-split>
@@ -466,7 +512,7 @@
         <div class="wrap">
           <div class="safety__top">
             <div class="safety__head">
-              <h2 class="title" id="safety-title" data-split>What Swab never deletes <img class="stk stk--tile" src="./src/assets/stickers/lock-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></h2>
+              <h2 class="title" id="safety-title" data-split>Clean the waste. <span class="quiet">Keep the context.</span> <img class="stk stk--tile" src="./src/assets/stickers/lock-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></h2>
               <p class="lead">
                 Swab deletes what is inside the folders of its catalog and nothing else. It does not
                 follow symbolic links, and it stays out of these.
@@ -534,6 +580,40 @@
           </div>
           <div class="faq__list" data-faq data-wave>
             <details class="qa" name="faq" open>
+              <summary>
+                <h3>What does Swab clean?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                By default, <code>swab clean</code> deletes app caches in
+                <code>~/Library/Caches</code>, except Apple's and iCloud's. It deletes the npm,
+                yarn, bun, uv, pip, Poetry, Gradle, Cargo and node-gyp caches, Xcode DerivedData
+                and simulator caches, <code>~/Library/Logs</code>, the Docker build cache and
+                unused images, old Codex and cursor-agent releases, and closed Claude Code sessions
+                in <code>/private/tmp</code>. Hugging Face models, Playwright and Puppeteer
+                browsers, the Trash and the macOS cleanup queue stay until you name them or pass
+                <code>--all</code>.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Is Swab free?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                Yes. Swab is open source under the MIT license. There is no paid version, no
+                account and no subscription.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
               <summary>
                 <h3>Why does Swab ask for my password?</h3>
                 <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
@@ -753,6 +833,7 @@
             <a href="https://github.com/jxnxts/swab/issues" rel="noopener">Issues</a>
             <a href="https://github.com/jxnxts/swab/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
             <a href="https://github.com/jxnxts/swab/blob/main/LICENSE" rel="noopener">License</a>
+            <a href="./llms.txt" type="text/plain">For AI agents</a>
             <a class="footer__lang" href="./pt/" lang="pt-BR" hreflang="pt-BR" aria-label="Português" title="Português"><svg class="flag" aria-hidden="true"><use href="#i-flag-br" /></svg></a>
           </nav>
         </div>

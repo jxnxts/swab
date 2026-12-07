@@ -145,6 +145,7 @@ Rules:
 | Star button | `.star`, `.star--xl` | Links to the repository. A small pill in the nav, a large one in the closing card. The star turns gold and rotates under the pointer. The count shows from 10 stars |
 | Button | `.btn`, `.btn--primary`, `.btn--secondary` | 52px tall pill. `.btn--nav` is the small one, `.btn--xl` the large one. One label per action across the page |
 | Stage | `.stage`, `.mac-base` | The screen and the base of the MacBook. See "The Mac" |
+| Leftovers | `.behind`, `.left` | Four kinds of leftovers from coding agents, each with the marks of its tools and the category that cleans it. One column on a phone, two from 640 pixels, four from 1024 |
 | Menu bar | `.mac` | The menu bar of that screen, with the notch and Swab's item |
 | Dock | `.dock`, `.dock__app` | The Dock of that screen, from 1024 pixels. `.is-gone` is an app Swab quit |
 | Tabs | `.tabs` | The three commands, in the bar of the Terminal window |
