@@ -98,7 +98,7 @@ The menu bar panel on the page is not a screenshot. It is drawn in HTML and SVG 
 
 ## Logos
 
-The marks next to the names of tools, on the clutter chips and in the list of categories, come from [logo.dev](https://logo.dev) and load from `img.logo.dev`. The only other request to another host is one to `api.github.com`, for the number of stars.
+The marks next to the names of tools, in the strip under the hero, on the clutter chips and in the list of categories, come from [logo.dev](https://logo.dev) and load from `img.logo.dev`. The only other request to another host is one to `api.github.com`, for the number of stars.
 
 - A mark stands next to the name of its tool and never replaces it, so its `alt` is empty. If one fails to load, the script removes it and the name stays.
 - Marks are 16 or 18 pixels, on a white tile with rounded corners. They keep their own colors, and nothing else on the page takes a color from them.
@@ -145,16 +145,18 @@ Rules:
 | Star button | `.star`, `.star--xl` | Links to the repository. A small pill in the nav, a large one in the closing card. The star turns gold and rotates under the pointer. The count shows from 10 stars |
 | Button | `.btn`, `.btn--primary`, `.btn--secondary` | 52px tall pill. `.btn--nav` is the small one, `.btn--xl` the large one. One label per action across the page |
 | Stage | `.stage`, `.mac-base` | The screen and the base of the MacBook. See "The Mac" |
-| Leftovers | `.behind`, `.left` | Four kinds of leftovers from coding agents, each with the marks of its tools and the category that cleans it. One column on a phone, two from 640 pixels, four from 1024 |
+| Tools | `.tools` | The four tools the hero names, each with its mark, under the MacBook. It has no heading and makes no claim, so it does not read as a list of partners. One line from 640 pixels, two by two on a phone |
+| Leftovers | `.behind`, `.left` | What Swab clears for each tool, with the marks of the tools and the category that cleans it. One column on a phone, two from 640 pixels, four from 1024 |
 | Menu bar | `.mac` | The menu bar of that screen, with the notch and Swab's item |
 | Dock | `.dock`, `.dock__app` | The Dock of that screen, from 1024 pixels. `.is-gone` is an app Swab quit |
 | Tabs | `.tabs` | The three commands, in the bar of the Terminal window |
 | Panel | `.swp` | The Swab panel, working. See "The panel" |
 | Mark | `.lg` | A tool's logo next to its name |
 | Statement | `.statement` | The pinned scene |
+| Clutter chip | `.chip` | A leftover the statement names. `--x` and `--y` place it from 760 pixels, `--mx` and `--my` on a phone, all set on the page because the two languages have labels of different lengths. `.chip--desk` shows from 1024 pixels, `.chip--xl` on a phone and from 1400. On a phone `.chip--near` hides under 900 pixels of height and `.chip--mid` under 640, so the text keeps its room |
 | Card | `.card` | Bento cell. A soft light follows the pointer |
 | Never chip | `.never` | The list of what Swab does not delete |
-| Fact row | `.fact` | Label left, proof right |
+| Fact row | `.fact` | Label left, proof right. The first four are what Swab keeps for coding agents |
 | Question | `.qa` | A `<details>` card. One open at a time when the script runs |
 | Closing card | `.cta` | The horizon again, with the mop |
 

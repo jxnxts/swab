@@ -24,7 +24,7 @@
     <meta property="og:title" content="Seus agentes criam. O Swab limpa." />
     <meta
       property="og:description"
-      content="Swab the deck. Um comando e um app de barra de menus para macOS, de código aberto, que limpa o que os agentes de código e as ferramentas de desenvolvimento deixam para trás, libera memória e encerra os apps que você deixou abertos."
+      content="Swab the deck. Um comando e um app de barra de menus para macOS, de código aberto, que limpa o que o Claude Code, o Codex, o Cursor e as ferramentas de desenvolvimento deixam para trás, libera memória e encerra os apps que você deixou abertos."
     />
     <meta property="og:url" content="%VITE_SITE_URL%pt/" />
     <meta property="og:locale" content="pt_BR" />
@@ -115,8 +115,8 @@
             </h1>
             <p class="hero__lead rise" style="--i: 0">
               O Swab é um comando e um app de barra de menus para macOS, de código aberto. Ele limpa
-              o que os agentes de código e as ferramentas de desenvolvimento deixam para trás, libera
-              memória e encerra os apps que você deixou abertos.
+              o que o Claude Code, o Codex, o Cursor e as ferramentas de desenvolvimento deixam para
+              trás, libera memória e encerra os apps que você deixou abertos.
             </p>
             <div class="hero__actions rise" style="--i: 1">
               <a class="btn btn--primary" href="#install">Instalar com Homebrew</a>
@@ -239,34 +239,44 @@
             <div class="mac-base" aria-hidden="true"></div>
           </div>
         </div>
+        <div class="wrap">
+          <ul class="tools" aria-label="Ferramentas que o Swab limpa" data-wave>
+            <li><img class="lg" src="https://img.logo.dev/claude.ai?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Claude Code</li>
+            <li><img class="lg" src="https://img.logo.dev/openai.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Codex</li>
+            <li><img class="lg" src="https://img.logo.dev/cursor.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Cursor</li>
+            <li><img class="lg" src="https://img.logo.dev/docker.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Docker</li>
+          </ul>
+        </div>
       </section>
 
       <section class="statement" aria-label="Por que o Swab" data-sweep>
         <div class="statement__pin">
           <div class="clutter" aria-hidden="true">
-              <span class="chip" style="--x: 5; --y: 11; --r: -6; --d: 0.9"><span class="chip__in"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />DerivedData</span></span>
-              <span class="chip" style="--x: 23; --y: 17; --r: 4; --d: 1.25"><span class="chip__in"><img class="lg" src="https://img.logo.dev/npmjs.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />npm</span></span>
-              <span class="chip chip--wide" style="--x: 37; --y: 9; --r: -3; --d: 0.7"><span class="chip__in">~/Library/Caches</span></span>
-              <span class="chip" style="--x: 60; --y: 17; --r: 7; --d: 1.1"><span class="chip__in"><img class="lg" src="https://img.logo.dev/gradle.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Gradle</span></span>
-              <span class="chip" style="--x: 71; --y: 9; --r: -5; --d: 0.8"><span class="chip__in"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />caches do simulador</span></span>
-              <span class="chip chip--wide" style="--x: 90; --y: 16; --r: 5; --d: 1.3"><span class="chip__in"><img class="lg" src="https://img.logo.dev/yarnpkg.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />yarn</span></span>
-              <span class="chip" style="--x: 4; --y: 83; --r: 5; --d: 1.1"><span class="chip__in"><img class="lg" src="https://img.logo.dev/brew.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Homebrew</span></span>
-              <span class="chip chip--wide" style="--x: 19; --y: 90; --r: -4; --d: 0.75"><span class="chip__in">~/Library/Logs</span></span>
-              <span class="chip" style="--x: 40; --y: 82; --r: 6; --d: 1.2"><span class="chip__in"><img class="lg" src="https://img.logo.dev/crates.io?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Cargo</span></span>
-              <span class="chip" style="--x: 53; --y: 90; --r: -3; --d: 0.85"><span class="chip__in"><img class="lg" src="https://img.logo.dev/docker.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />cache de build do Docker</span></span>
-              <span class="chip" style="--x: 73; --y: 81; --r: -7; --d: 1.3"><span class="chip__in"><img class="lg" src="https://img.logo.dev/pypi.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />pip</span></span>
-              <span class="chip chip--wide" style="--x: 81; --y: 89; --r: 4; --d: 0.9"><span class="chip__in"><img class="lg" src="https://img.logo.dev/openai.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />versões antigas do Codex</span></span>
-              <span class="chip chip--xl" style="--x: 2; --y: 46; --r: -8; --d: 1.0"><span class="chip__in"><img class="lg" src="https://img.logo.dev/bun.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />bun</span></span>
-              <span class="chip chip--xl" style="--x: 95; --y: 53; --r: 6; --d: 1.15"><span class="chip__in"><img class="lg" src="https://img.logo.dev/astral.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />uv</span></span>
+              <span class="chip" style="--x: 2; --y: 9; --r: -5; --d: 0.9; --mx: 2; --my: 10.5"><span class="chip__in"><img class="lg" src="https://img.logo.dev/claude.ai?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />temporários do Claude Code</span></span>
+              <span class="chip" style="--x: 12; --y: 17; --r: 4; --d: 1.25; --mx: 72; --my: 10.5"><span class="chip__in"><img class="lg" src="https://img.logo.dev/npmjs.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />npm</span></span>
+              <span class="chip chip--near" style="--x: 29; --y: 17; --r: -3; --d: 0.7; --mx: 33; --my: 22.5"><span class="chip__in">~/Library/Caches</span></span>
+              <span class="chip chip--near" style="--x: 43; --y: 8; --r: 6; --d: 1.1; --mx: 4; --my: 22.5"><span class="chip__in"><img class="lg" src="https://img.logo.dev/gradle.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Gradle</span></span>
+              <span class="chip chip--mid" style="--x: 61; --y: 9; --r: -4; --d: 0.8; --mx: 3; --my: 16.5"><span class="chip__in"><img class="lg" src="https://img.logo.dev/openai.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />versões antigas do Codex</span></span>
+              <span class="chip chip--near" style="--x: 57; --y: 17; --r: 5; --d: 1.2; --mx: 4; --my: 73"><span class="chip__in"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />DerivedData</span></span>
+              <span class="chip chip--mid" style="--x: 87; --y: 17; --r: 5; --d: 1.3; --mx: 70; --my: 16.5"><span class="chip__in"><img class="lg" src="https://img.logo.dev/yarnpkg.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />yarn</span></span>
+              <span class="chip" style="--x: 40; --y: 90; --r: -3; --d: 0.85; --mx: 45; --my: 85"><span class="chip__in"><img class="lg" src="https://img.logo.dev/docker.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />cache do Docker</span></span>
+              <span class="chip chip--desk" style="--x: 68; --y: 83; --r: 5; --d: 1.1"><span class="chip__in"><img class="lg" src="https://img.logo.dev/brew.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Homebrew</span></span>
+              <span class="chip" style="--x: 12; --y: 90; --r: -4; --d: 0.75; --mx: 3; --my: 85"><span class="chip__in">~/Library/Logs</span></span>
+              <span class="chip" style="--x: 26; --y: 81; --r: 4; --d: 0.9; --mx: 4; --my: 79"><span class="chip__in"><img class="lg" src="https://img.logo.dev/cursor.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />versões antigas do cursor-agent</span></span>
+              <span class="chip chip--near" style="--x: 5; --y: 82; --r: 6; --d: 1.2; --mx: 70; --my: 73"><span class="chip__in"><img class="lg" src="https://img.logo.dev/crates.io?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />Cargo</span></span>
+              <span class="chip chip--desk" style="--x: 72; --y: 90; --r: -5; --d: 0.8"><span class="chip__in"><img class="lg" src="https://img.logo.dev/apple.com?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />caches do simulador</span></span>
+              <span class="chip chip--near" style="--x: 87; --y: 82; --r: -7; --d: 1.3; --mx: 44; --my: 73"><span class="chip__in"><img class="lg" src="https://img.logo.dev/pypi.org?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />pip</span></span>
+              <span class="chip chip--xl chip--near" style="--x: 2; --y: 46; --r: -8; --d: 1.0; --mx: 76; --my: 22.5"><span class="chip__in"><img class="lg" src="https://img.logo.dev/bun.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />bun</span></span>
+              <span class="chip chip--xl" style="--x: 95; --y: 53; --r: 6; --d: 1.15; --mx: 82; --my: 79"><span class="chip__in"><img class="lg" src="https://img.logo.dev/astral.sh?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo />uv</span></span>
             <span class="sweep" data-sweep-band></span>
             <img class="sweep-sponge" src="../src/assets/stickers/sponge-720.webp" width="720" height="720" alt="" loading="lazy" decoding="async" data-sweep-sponge />
           </div>
           <div class="wrap">
             <p class="statement__text" data-words>
-              Um Mac usado para <span class="nb">desenvolvimento <img class="stk" src="../src/assets/stickers/laptop-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> enche sozinho. O <span class="nb">Xcode <img class="stk" style="--tilt: 7deg" src="../src/assets/stickers/hammer-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> deixa
-              o DerivedData para trás, cada gerenciador de <span class="nb">pacotes <img class="stk" src="../src/assets/stickers/box-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> guarda um cache, e o app que você
-              abriu na <span class="nb">segunda <img class="stk" style="--tilt: 7deg" src="../src/assets/stickers/calendar-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> ainda ocupa <span class="nb">memória <img class="stk" src="../src/assets/stickers/ram-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> na sexta.
-              <em>Tudo isso pode ir embora.</em>
+              Um <span class="nb">Mac <img class="stk" src="../src/assets/stickers/laptop-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> com agentes de código enche sozinho. O Claude Code deixa
+              pastas temporárias, o Codex e o cursor-agent acumulam versões antigas, o
+              Docker guarda cache dos <span class="nb">builds <img class="stk" style="--tilt: 7deg" src="../src/assets/stickers/hammer-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span>, e cada gerenciador de <span class="nb">pacotes <img class="stk" src="../src/assets/stickers/box-256.webp" width="256" height="256" alt="" loading="lazy" decoding="async" /></span> tem
+              o seu. <em>Tudo isso pode ir embora. Seu contexto fica.</em>
             </p>
           </div>
         </div>
@@ -274,7 +284,7 @@
 
       <section class="behind" aria-labelledby="behind-title">
         <div class="wrap">
-          <h2 class="title" id="behind-title" data-split>O que seus agentes deixam para trás</h2>
+          <h2 class="title" id="behind-title" data-split>O que o Swab limpa de cada ferramenta</h2>
           <div class="behind__grid" data-wave>
             <article class="left">
               <span class="marks" aria-hidden="true"><img class="lg" src="https://img.logo.dev/claude.ai?token=pk_K2hbsKdnQUaGHmSkDJhLRA&amp;size=36&amp;format=png&amp;fallback=404" width="18" height="18" alt="" loading="lazy" decoding="async" data-logo /></span>
@@ -545,6 +555,35 @@
 
           <div class="facts" data-wave>
             <div class="fact">
+              <h3>Fica fora de <code>~/.claude</code></h3>
+              <p>
+                É onde o Claude Code guarda o que dura de uma sessão para a outra. O Swab nunca abre
+                essa pasta.
+              </p>
+            </div>
+            <div class="fact">
+              <h3>Deixa as sessões recentes</h3>
+              <p>
+                Uma pasta temporária do Claude Code alterada nas últimas 24 horas fica. Uma que um
+                processo em execução cita também.
+              </p>
+            </div>
+            <div class="fact">
+              <h3>Mantém a versão em uso</h3>
+              <p>
+                Do Codex e do cursor-agent, o Swab remove só as versões antigas. A atual fica, e
+                qualquer uma em execução também. Quando ele não consegue saber qual é a atual,
+                mantém todas.
+              </p>
+            </div>
+            <div class="fact">
+              <h3>Não toca em projetos nem em credenciais</h3>
+              <p>
+                O Swab não olha dentro dos seus projetos. <code>~/.ssh</code>, <code>~/.aws</code> e
+                <code>~/.gnupg</code> estão na lista acima.
+              </p>
+            </div>
+            <div class="fact">
               <h3>Pergunta antes de apagar</h3>
               <p>
                 <code>swab clean</code> mostra uma tabela com os tamanhos e pergunta uma vez. O que
@@ -808,7 +847,7 @@
               <img class="cta__ground" src="../src/assets/horizon-1880.webp" srcset="../src/assets/horizon-1000.webp 1000w, ../src/assets/horizon-1880.webp 1880w" sizes="(min-width: 1440px) 1280px, 92vw" width="1880" height="972" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="cta__text">
-              <h2 class="title" data-split>Comece com uma <em>simulação</em></h2>
+              <h2 class="title" data-split>Deixe seus agentes cozinharem.<br /><em>O Swab lava a louça.</em></h2>
               <p class="lead">
                 <code>swab clean --dry-run</code> mostra o que uma limpeza apagaria e não apaga nada.
               </p>

@@ -1,6 +1,6 @@
 # Swab
 
-> Swab is an open source command and menu bar app for macOS. It clears what coding agents and dev tools leave behind, frees memory, and quits the apps you left open. It is free under the MIT license and needs macOS 14 or later, on Apple silicon or Intel.
+> Swab is an open source command and menu bar app for macOS. It clears what Claude Code, Codex, Cursor and your dev tools leave behind, frees memory, and quits the apps you left open. It is free under the MIT license and needs macOS 14 or later, on Apple silicon or Intel.
 
 Swab is written in Swift by Jonatas Soares. It has no network code. `swab clean` shows the size of each category and asks before it deletes, and `--dry-run` deletes nothing. It only removes files that are rebuilt when something needs them. Swab.app is not notarized by Apple yet, so macOS asks for confirmation the first time it opens.
 
