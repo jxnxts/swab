@@ -29,6 +29,8 @@ npm run dev        # http://localhost:5173
 
 The whole page is about 445 KB over the wire. The two Instrument Sans files are 120 KB of that, and the stickers are 110 KB. The logos are a few kilobytes each and load as they come into view.
 
+The page names Claude Code, Codex, Cursor and Docker because Swab cleans up after them. The strip under the hero shows their marks with no heading, and nothing on the page says they endorse Swab.
+
 ## Where the content comes from
 
 Every claim on the page is in the repository's README or in the output of the `swab` command. The terminal in the hero shows the output from `docs/demo.gif`, which CI records with the real binary, copied character for character. The terminal in the first feature card shows `swab help`.
@@ -70,7 +72,7 @@ When a question is added to one page, add it to the other. The title is under 60
 
 ## Logos
 
-The marks come from logo.dev by domain, such as `https://img.logo.dev/npmjs.com`. The `token` in those addresses is a publishable key, which logo.dev means to be public. To change it, replace it in `index.html`. To limit it to this site, turn on "Allowed domains only" in the logo.dev dashboard.
+The marks come from logo.dev by domain, such as `https://img.logo.dev/npmjs.com`. The `token` in those addresses is a publishable key, which logo.dev means to be public. To change it, replace it in `index.html` and `pt/index.html`. To limit it to this site, turn on "Allowed domains only" in the logo.dev dashboard.
 
 ## Deploy
 
