@@ -62,7 +62,7 @@ PANEL_IMAGE=/path/to/new-panel.png npm run dev
 - **Structured data** in the head of each page: the site, the app (free, MIT, macOS 14 or later, the version read from `Sources/SwabCore/SwabInfo.swift`) and the questions. The questions are read from the page, so the data cannot say something the page does not.
 - **`sitemap.xml`** with both pages, each pointing at the other language. The date is the day git last changed the page.
 - **`robots.txt`**, which lets every crawler in, names the crawlers of AI search and answer engines, and points at the sitemap.
-- **`llms.txt`**, made from `llms.txt` in this folder. It says in plain text what Swab is, how to install it, what it deletes and what it never deletes, and links to the docs. Edit it when a command or a cleanup category changes.
+- **`llms.txt`**, made from `llms.txt` in this folder. It says in plain text what Swab is, how to install it, what it deletes and what it never deletes, and links to the docs. The footer of both pages links to it as "For AI agents". Edit it when a command or a cleanup category changes.
 
 `404.html` is the page for an address that does not exist. With it in the build, the host answers 404 instead of serving the home page with 200. `public/_headers` keeps the `pages.dev` copies of the site out of search.
 
