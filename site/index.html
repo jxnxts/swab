@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Swab: swab the deck. Clean up your Mac from the terminal</title>
+    <title>Swab: clean up your Mac after your coding agents</title>
     <meta
       name="description"
-      content="Swab the deck. Swab is a macOS command and menu bar app that frees disk space and memory, and quits the apps you left open. Open source under MIT."
+      content="Swab the deck. Swab is an open source macOS command and menu bar app. It clears old Codex and cursor-agent releases, closed Claude Code sessions and developer caches, frees memory, and quits the apps you left open."
     />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
@@ -19,10 +19,10 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Swab" />
-    <meta property="og:title" content="Swab: swab the deck." />
+    <meta property="og:title" content="Your agents build. Swab cleans up." />
     <meta
       property="og:description"
-      content="A macOS command and menu bar app that frees disk space and memory, and quits the apps you left open."
+      content="Swab the deck. An open source macOS command and menu bar app that clears what coding agents and dev tools leave behind, frees memory, and quits the apps you left open."
     />
     <meta property="og:url" content="%VITE_SITE_URL%" />
     <meta property="og:image" content="%VITE_SITE_URL%og.png" />
@@ -101,15 +101,19 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="wrap hero__inner">
           <div class="hero__copy">
-            <h1 class="hero__title" id="hero-title">
-              <span class="word" style="--i: 0"><span>Swab</span></span>
+            <h1 class="hero__title hero__title--two" id="hero-title">
+              <span class="word" style="--i: 0"><span>Your</span></span>
+              <span class="word" style="--i: 1"><span>agents</span></span>
+              <span class="word" style="--i: 2"><span>build.</span></span>
+              <br />
+              <span class="word" style="--i: 3"><span>Swab</span></span>
               <img class="stk stk--pop" src="./src/assets/stickers/mop-256.webp" width="256" height="256" alt="" decoding="async" />
-              <span class="word" style="--i: 1"><span>the</span></span>
-              <span class="word" style="--i: 2"><span><em>deck.</em></span></span>
+              <span class="word" style="--i: 4"><span>cleans</span></span>
+              <span class="word" style="--i: 5"><span><em>up.</em></span></span>
             </h1>
             <p class="hero__lead rise" style="--i: 0">
-              Swab is an open source command and menu bar app for macOS. It frees disk space and
-              memory, and quits the apps you left open.
+              Swab is an open source command and menu bar app for macOS. It clears what coding
+              agents and dev tools leave behind, frees memory, and quits the apps you left open.
             </p>
             <div class="hero__actions rise" style="--i: 1">
               <a class="btn btn--primary" href="#install">Install with Homebrew</a>
@@ -674,6 +678,24 @@
               <p>
                 No. Swab has no network code. It runs local tools such as <code>docker</code> and
                 <code>brew</code>, which may use the network themselves.
+              </p>
+                </div>
+              </div>
+            </details>
+            <details class="qa" name="faq">
+              <summary>
+                <h3>Does Swab delete my Claude Code or Codex sessions?</h3>
+                <svg class="i qa__chev" aria-hidden="true"><use href="#i-chev" /></svg>
+              </summary>
+              <div class="qa__body">
+                <div class="qa__in">
+              <p>
+                No. Swab never deletes inside <code>~/.claude</code> or <code>~/.config</code>.
+                From Claude Code it removes only the temp folders of closed sessions in
+                <code>/private/tmp</code>. A session that a running process names, or that changed
+                in the last 24 hours, stays. From Codex and cursor-agent it removes old releases
+                and keeps the one in use. When it cannot tell which release is in use, it keeps
+                them all.
               </p>
                 </div>
               </div>
