@@ -623,6 +623,35 @@ output {
   margin-top: var(--s-6);
 }
 
+/* The tools Swab cleans up after, named under the Mac. Names with their
+   marks, no heading and no claim. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3) var(--s-6);
+  padding-block: var(--s-5) var(--s-2);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.tools li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+
+/* Four names do not fit one line of a phone, so they sit two by two. */
+@media (max-width: 639px) {
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
 .stage-wrap {
   position: relative;
   flex: 1 1 0;
@@ -1400,7 +1429,6 @@ output {
   scale: 1;
 }
 
-.chip--wide,
 .chip--xl {
   display: none;
 }
@@ -1449,43 +1477,42 @@ output {
 }
 
 /* A phone is tall and narrow, so the clutter stacks in rows above and below
-   the text, and the pinned scene is shorter to scroll through. */
+   the text, and the pinned scene is shorter to scroll through. Each chip
+   carries its place on a phone in --mx and --my, set on the page, because the
+   two languages have labels of different lengths. */
 @media (max-width: 759px) {
   .js .statement.is-pinned {
     height: 290svh;
   }
 
-  .chip--wide,
+  .chip {
+    --x: var(--mx) !important;
+    --y: var(--my) !important;
+  }
+
   .chip--xl {
     display: block;
   }
 
-  .chip:nth-child(1) { --x: 4 !important; --y: 10.5 !important; }
-  .chip:nth-child(5) { --x: 53 !important; --y: 10.5 !important; }
-  .chip:nth-child(2) { --x: 8 !important; --y: 16.5 !important; }
-  .chip:nth-child(3) { --x: 29 !important; --y: 16.5 !important; }
-  .chip:nth-child(6) { --x: 78 !important; --y: 16.5 !important; }
-  .chip:nth-child(13) { --x: 20 !important; --y: 22.5 !important; }
-  .chip:nth-child(4) { --x: 60 !important; --y: 22.5 !important; }
-  .chip:nth-child(7) { --x: 5 !important; --y: 73 !important; }
-  .chip:nth-child(11) { --x: 42 !important; --y: 73 !important; }
-  .chip:nth-child(9) { --x: 70 !important; --y: 73 !important; }
-  .chip:nth-child(8) { --x: 12 !important; --y: 79 !important; }
-  .chip:nth-child(14) { --x: 66 !important; --y: 79 !important; }
-  .chip:nth-child(10) { --x: 3 !important; --y: 85 !important; }
-  .chip:nth-child(12) { --x: 50 !important; --y: 85 !important; }
 }
 
-/* On a short phone the rows nearest the text make way for it. */
+/* Two chips wait for a screen with room for them. */
+@media (max-width: 1023px) {
+  .chip--desk {
+    display: none;
+  }
+}
+
+/* The rows nearest the text make way for it when the screen is not tall, and
+   on a short phone the next row out goes too. */
+@media (max-width: 759px) and (max-height: 900px) {
+  .chip--near {
+    display: none;
+  }
+}
+
 @media (max-width: 759px) and (max-height: 640px) {
-  .chip:nth-child(2),
-  .chip:nth-child(3),
-  .chip:nth-child(6),
-  .chip:nth-child(13),
-  .chip:nth-child(4),
-  .chip:nth-child(7),
-  .chip:nth-child(11),
-  .chip:nth-child(9) {
+  .chip--mid {
     display: none;
   }
 }
@@ -1494,10 +1521,6 @@ output {
   .chip__in {
     font-size: 15px;
     padding: 9px 18px;
-  }
-
-  .chip--wide {
-    display: block;
   }
 }
 
